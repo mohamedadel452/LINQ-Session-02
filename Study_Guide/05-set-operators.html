@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 05: Set Operators (`Distinct`, `Union`, `Intersect`, `Except` &amp; The `.NET 6+` `By` Variants)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-element-operators.html">Unit 01</a><a href="02-aggregation-operators.html">Unit 02</a><a href="03-quantifiers.html">Unit 03</a><a href="04-partitioning-operators.html">Unit 04</a><a href="05-set-operators.html">Unit 05</a><a href="06-grouping-and-joining.html">Unit 06</a><a href="07-generation-and-conversion.html">Unit 07</a><a href="08-combining-operators.html">Unit 08</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-05-set-operators-distinct-union-intersect-except-the-net-6-by-variants">Unit 05: Set Operators (<code>Distinct</code>, <code>Union</code>, <code>Intersect</code>, <code>Except</code> &amp; The <code>.NET 6+</code> <code>By</code> Variants)</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Session 02 — Section 05 (Set Operators: <code>Distinct</code>, <code>DistinctBy</code>, <code>Union</code>, <code>Intersect</code>, <code>Except</code>, Set Operators on Objects, &amp; Quick Checks Q1–Q4)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 6/8/9/10 (<code>System.Linq</code>)</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Section 05 — Set Operators</strong> مشغلات المجموعات الرياضية التي تزيل التكرارات تلقائياً من الناتج — وجميعها <strong><bdi dir="ltr">Deferred Execution (</bdi>تنفيذ مؤجل)</strong>:</p>
+<ul>
+<li><strong><code>Distinct()</code> &amp; <code>DistinctBy()</code> (.NET 6+):</strong></li>
+<li><strong><code>Distinct()</code>:</strong> يزيل القيم المكررة ويحتفظ <strong>بأول ظهور</strong> لكل قيمة بنفس الترتيب الأصلي (<code>{1, 2, 2, 3, 3, 3}</code> -&gt; <code>{1, 2, 3}</code>). ويدعم <code>StringComparer.OrdinalIgnoreCase</code> (<code>{"Cairo", "cairo", "Giza"}</code> -&gt; <code>{"Cairo", "Giza"}</code>).</li>
+<li><strong><code>DistinctBy(e =&gt; e.Dept)</code> (.NET 6+):</strong> يختار <strong>أول عنصر</strong> لكل قيمة مفتاح دون مقارنة الكائن كله!</li>
+<li><strong><code>Union()</code>, <code>Intersect()</code>, <code>Except()</code> (وعائلة <code>+By</code> في .<bdi dir="ltr">NET 6+):</bdi></strong></li>
+<li>لـ <code>a = {1, 2, 3, 4}</code> و <code>b = {3, 4, 5, 6}</code>:<ul>
+<li><strong><code>a.Union(b)</code>:</strong> كل العناصر من الاثنين <strong>بدون تكرار</strong> -&gt; <code>{1, 2, 3, 4, 5, 6}</code> (عكس <code>Concat</code> الذي يبقي التكرار!).</li>
+<li><strong><code>a.Intersect(b)</code>:</strong> العناصر المشتركة فقط -&gt; <code>{3, 4}</code>.</li>
+<li><strong><code>a.Except(b)</code>:</strong> العناصر الموجودة في <code>a</code> وغير موجودة في <code>b</code> -&gt; <code>{1, 2}</code>.</li>
+<li><strong>ملاحظة حاسمة:</strong> <code>Except</code> <strong>غير متماثلة (<code>a.Except(b) != b.Except(a)</code>)</strong>: <code>b.Except(a)</code> يرجّع <code>{5, 6}</code>!</li>
+</ul>
+</li>
+<li><strong>فخ <bdi dir="ltr">Set Operators</bdi> على الكائنات (<code>Classes</code> — Quick Check Q4!):</strong></li>
+<li>للكلاسات العادية (<code>class Product { public int Id { get; set; } }</code>)، تستخدم مشغلات المجموعات المقارنة الافتراضية للمراجع (<strong>Reference Equality</strong>)! لذلك كائنان منفصلان في الذاكرة لهما نفس <code>Id = 1</code> <strong>لا يُعتبران متساويين</strong> -&gt; <code>a.Intersect(b).Count()</code> يرجّع <strong><code>0</code></strong>!</li>
+<li><strong>الحلول الأربعة الاحترافية:</strong><ol>
+<li>استخدام <strong><code>UnionBy</code> / <code>IntersectBy</code> / <code>ExceptBy</code> / <code>DistinctBy</code> (.NET 6+)</strong> بالمفتاح <code>p =&gt; p.Id</code>!</li>
+<li>تحويل الكلاس إلى <strong><code>record</code></strong> (يولّد <code>Equals</code> و <code>GetHashCode</code> بالقيمة تلقائياً!).</li>
+<li>عمل <bdi dir="ltr">Override</bdi> لـ <strong><code>Equals()</code> و <code>GetHashCode()</code></strong> معاً.</li>
+<li>تمرير <strong><code>IEqualityComparer&lt;Product&gt;</code></strong> مخصص.</li>
+</ol>
+</li>
+<li><strong>Quick Checks (Q1–Q4):</strong> <code>{1,1,2,3,3}.Distinct().Count()</code> = <code>3</code>؛ <code>{1,2,3}.Except({2,3,4})</code> = <code>1</code>؛ <code>{1,2,3}.Union({2,3,4})</code> = <code>1, 2, 3, 4</code>؛ <code>x.Intersect(y).Count()</code> على <code>class Product</code> = <strong><code>0</code></strong>!</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Additions (</bdi>شرح عائلة <code>By</code> الكاملة في .<bdi dir="ltr">NET 6+</bdi> المذكورة في الـ <bdi dir="ltr">Agenda):</bdi></strong>
+- السلايدز عرضت <code>DistinctBy</code>، لكن .<bdi dir="ltr">NET 6+</bdi> أضافت أيضاً <strong><code>UnionBy</code></strong>, <strong><code>IntersectBy</code></strong>, و <strong><code>ExceptBy</code></strong>!
+- مثال: <code>a.ExceptBy(b.Select(x =&gt; x.Id), x =&gt; x.Id)</code> و <code>a.IntersectBy(b.Select(x =&gt; x.Id), x =&gt; x.Id)</code> و <code>a.UnionBy(b, x =&gt; x.Id)</code> — تغنيك تماماً عن كتابة <code>IEqualityComparer&lt;T&gt;</code> في 95% من الحالات!</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<p>تخيل عندك <strong>قائمتين من أرقام التليفونات</strong>: قائمة عملاء الأسبوع ده (<code>A</code>) وقائمة عملاء الأسبوع اللي فات (<code>B</code>):
+- <strong><code>Distinct()</code>:</strong> تشيل الأرقام المتكررة جوه نفس القائمة.
+- <strong><code>Union()</code>:</strong> تضم القائمتين على بعض عشان تبعت <bdi dir="ltr">SMS</bdi> لكل عميل <strong>مرة واحدة بس</strong> (بدون ما يتبعت لنفس الشخص رسالتين!).
+- <strong><code>Intersect()</code>:</strong> تجيبلك <strong>العملاء الأوفياء</strong> اللي اشتروا في الأسبوعين معاً!
+- <strong><code>A.Except(B)</code>:</strong> تجيبلك <strong>العملاء الجدد</strong> اللي اشتروا الأسبوع ده وما اشتروش الأسبوع اللي فات!
+- <strong><code>A.Except(B).Concat(B.Except(A))</code> (Symmetric Difference — Exercise #4!):</strong> تجيبلك العناصر الموجودة في قائمة واحدة فقط وليست مشتركة!</p>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-complete-runnable-c-examples-set-operators-net-6-by-variants-objects-fix-verified-on-net-100">3.1 Complete Runnable C# Examples: Set Operators + <code>.NET 6+</code> <code>By</code> Variants + Objects Fix (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ProductClass</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">set</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">set</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="k">record</span><span class="w"> </span><span class="nf">ProductRecord</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">);</span>
+
+<span class="c1">// 1) Basic Set Operations on Primitives</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="k">union</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">Union</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">       </span><span class="c1">// [1, 2, 3, 4, 5, 6]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">intersect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">Intersect</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">   </span><span class="c1">// [3, 4]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">exceptAB</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">Except</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">      </span><span class="c1">// [1, 2]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">symDiff</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">Except</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="n">Concat</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">Except</span><span class="p">(</span><span class="n">a</span><span class="p">)).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// [1, 2, 5, 6]</span>
+
+<span class="c1">// 2) Reference Equality Trap on normal class vs record vs *By (.NET 6+)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">list1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">ProductClass</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">new</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Pen"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="k">new</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Book"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">list2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">ProductClass</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">new</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Pen"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="k">new</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Bag"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">};</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">trapCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list1</span><span class="p">.</span><span class="n">Intersect</span><span class="p">(</span><span class="n">list2</span><span class="p">).</span><span class="n">Count</span><span class="p">();</span><span class="w"> </span><span class="c1">// 0! (Different references in Heap!)</span>
+
+<span class="c1">// Fix A (.NET 6+): IntersectBy / UnionBy / ExceptBy / DistinctBy!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">commonById</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list1</span><span class="p">.</span><span class="n">IntersectBy</span><span class="p">(</span><span class="n">list2</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">),</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// [Id=1]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">unionById</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">list1</span><span class="p">.</span><span class="n">UnionBy</span><span class="p">(</span><span class="n">list2</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">                       </span><span class="c1">// [1, 2, 3]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">exceptById</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list1</span><span class="p">.</span><span class="n">ExceptBy</span><span class="p">(</span><span class="n">list2</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">),</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">    </span><span class="c1">// [Id=2]</span>
+
+<span class="c1">// Fix B: Using C# record (Value Equality out of the box!)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">rec1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ProductRecord</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Pen"</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">rec2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ProductRecord</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Pen"</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">recMatch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rec1</span><span class="p">.</span><span class="n">Intersect</span><span class="p">(</span><span class="n">rec2</span><span class="p">).</span><span class="n">Count</span><span class="p">();</span><span class="w"> </span><span class="c1">// 1!</span>
+
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Trap={trapCount}, IntersectBy={commonById.Count}, UnionBy={unionById.Count}, Record={recMatch}"</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="32-how-set-operators-work-internally-hashsett-lookup-on-m">3.2 How Set Operators Work Internally (<code>HashSet&lt;T&gt;</code> Lookup — <code>O(N + M)</code>)</h3>
+<p>تستخدم مشغلات <code>Distinct</code>, <code>Union</code>, <code>Intersect</code>, و <code>Except</code> داخلياً جدول تجزئة <strong><code>Set&lt;T&gt;</code> (مثل <code>HashSet&lt;T&gt;</code>)</strong> يعتمد على <strong><code>GetHashCode()</code></strong> أولاً ثم <strong><code>Equals()</code></strong>! ولذلك:
+- التعقيد الزمني هو <strong><code>O(N + M)</code></strong> (فائق السرعة!).
+- وإذا عملت <bdi dir="ltr">Override</bdi> لـ <code>Equals()</code> <strong>ونسيّت</strong> عمل <bdi dir="ltr">Override</bdi> لـ <code>GetHashCode()</code>، فستفشل مشغلات المجموعات تماماً لأن الـ <bdi dir="ltr">HashSet</bdi> يضع الكائنين في <bdi dir="ltr">Buckets</bdi> مختلفة ولا يستدعي <code>Equals()</code> أصلاً!</p>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>ملاحظة التوقيع المختلف بين <code>UnionBy</code> و <code>IntersectBy</code>/<code>ExceptBy</code> (.NET 6+):</strong></li>
+<li><code>UnionBy(secondSequence, keySelector)</code> تأخذ قائمتين من <strong>نفس النوع</strong> (<code>Product</code> و <code>Product</code>).</li>
+<li>أما <code>IntersectBy(secondKeys, keySelector)</code> و <code>ExceptBy(secondKeys, keySelector)</code> فتأخذ القائمة الثانية من <strong>نوع المفتاح فقط (<code>IEnumerable&lt;int&gt;</code>)</strong>! وهذا عبقري لأنك تستطيع كتابة: <code>products.ExceptBy(deletedIds, p =&gt; p.Id)</code> مباشرة دون الحاجة لإنشاء كائنات <code>Product</code> وهمية!</li>
+<li><strong>الترجمة في <bdi dir="ltr">EF Core:</bdi></strong> <code>Distinct()</code>, <code>Union()</code>, <code>Intersect()</code>, و <code>Except()</code> تترجم مباشرة إلى <code>SELECT DISTINCT</code>, <code>UNION</code>, <code>INTERSECT</code>, <code>EXCEPT</code> في <bdi dir="ltr">SQL Server</bdi>! أما عائلة <code>*By</code> (<code>DistinctBy</code>, <code>UnionBy</code>, <code>ExceptBy</code>) فدعمها في <bdi dir="ltr">EF Core</bdi> محدود وتُستخدم أساساً في الذاكرة (<bdi dir="ltr">LINQ to Objects).</bdi></li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-distinct-vs-union-vs-intersect-vs-except-vs-concat">5.1 <code>Distinct</code> vs <code>Union</code> vs <code>Intersect</code> vs <code>Except</code> vs <code>Concat</code></h3>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>عدد القوائم</th>
+<th>يزيل التكرارات؟</th>
+<th>متماثل (<code>A op B == B op A</code>)؟</th>
+<th>المقابل في <bdi dir="ltr">SQL</bdi></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Distinct()</code></strong></td>
+<td>1</td>
+<td><strong>نعم</strong></td>
+<td>—</td>
+<td><code>SELECT DISTINCT</code></td>
+</tr>
+<tr>
+<td><strong><code>Union()</code></strong></td>
+<td>2</td>
+<td><strong>نعم</strong></td>
+<td>نعم (القيم، يختلف الترتيب)</td>
+<td><code>UNION</code></td>
+</tr>
+<tr>
+<td><strong><code>Concat()</code></strong></td>
+<td>2</td>
+<td><strong>لا (يبقي التكرار!)</strong></td>
+<td>لا</td>
+<td><code>UNION ALL</code></td>
+</tr>
+<tr>
+<td><strong><code>Intersect()</code></strong></td>
+<td>2</td>
+<td><strong>نعم</strong></td>
+<td>نعم</td>
+<td><code>INTERSECT</code></td>
+</tr>
+<tr>
+<td><strong><code>Except()</code></strong></td>
+<td>2</td>
+<td><strong>نعم</strong></td>
+<td><strong>لا (<code>A - B != B - A</code>)!</strong></td>
+<td><code>EXCEPT</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> إذا أردت دمج قائمتين <strong>بدون تكرار</strong> استخدم <code>Union</code> (أو <code>UnionBy</code> للكلاسات)؛ وإذا أردت دمجهما <strong>بسرعة مع بقاء التكرار</strong> استخدم <code>Concat</code> (<code>UNION ALL</code>)؛ وللمقارنة على كلاسات عادية استخدم <strong><code>*By</code> (.NET 6+)</strong> أو <strong><code>record</code></strong>!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong>Set Operator:</strong> مشغّل مؤجل (<code>Deferred Execution</code>) يتعامل مع التسلسلات كمجموعات رياضية ويزيل التكرارات تلقائياً باستخدام <bdi dir="ltr">Hash Lookup (</bdi><code>GetHashCode</code> ثم <code>Equals</code>).</li>
+<li><strong>Symmetric Difference:</strong> العناصر الموجودة في إحدى المجموعتين دون الأخرى (<code>a.Except(b).Concat(b.Except(a))</code>).</li>
+<li><strong><code>IEqualityComparer&lt;T&gt;</code>:</strong> واجهة مخصصة تحدد كيفية مقارنة كائنين وحساب <code>GetHashCode</code> لهما لتجاوز <bdi dir="ltr">Reference Equality</bdi> الافتراضية.</li>
+<li><strong>Disjoint Sets:</strong> مجموعتان لا توجد بينهما أي عناصر مشتركة (تقاطعهما فارغ).</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في وظيفة مزامنة بيانات المنتجات اليومية (<code>Catalog Sync Job</code>) بين ملف <bdi dir="ltr">CSV</bdi> جديد وقاعدة بيانات <bdi dir="ltr">SQL Server</bdi> لتحديد الـ <bdi dir="ltr">Delta</bdi> بدقة في <code>O(N)</code>:</p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// تحديد المنتجات الجديدة للإضافة، والقديمة للحذف، والمشتركة للتحديث في 3 أسطر فقط!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">toInsert</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">incomingProducts</span><span class="p">.</span><span class="n">ExceptBy</span><span class="p">(</span><span class="n">existingSkus</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Sku</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">toDelete</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">existingProducts</span><span class="p">.</span><span class="n">ExceptBy</span><span class="p">(</span><span class="n">incomingSkus</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Sku</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">toUpdate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">incomingProducts</span><span class="p">.</span><span class="n">IntersectBy</span><span class="p">(</span><span class="n">existingSkus</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Sku</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span>
+</code></pre></div>
+<p>كود فائق الوضوح ويعمل بسرعة خطية <code>O(N + M)</code> حتى مع 100,000 منتج!</p>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-override-equals-gethashcode-distinct-intersect"><bdi dir="ltr">Mistake 1:</bdi> عمل <bdi dir="ltr">Override</bdi> لـ <code>Equals()</code> بدون <code>GetHashCode()</code> عند استخدام <code>Distinct()</code> / <code>Intersect()</code></h3>
+<p><strong>BAD (<code>HashSet</code> الداخلي يعتمد على <code>GetHashCode()</code> أولاً، فيفشل التطابق تماماً!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Item</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">;</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">Equals</span><span class="p">(</span><span class="kt">object?</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">Item</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Id</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// Missing GetHashCode!</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>استخدم <code>record</code> أو اعمل <bdi dir="ltr">Override</bdi> للاثنين معاً أو استخدم <code>DistinctBy(x =&gt; x.Id)</code>!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">record</span><span class="w"> </span><span class="nf">Item</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">);</span><span class="w"> </span><span class="c1">// Compiler generates both Equals &amp; GetHashCode automatically!</span>
+</code></pre></div>
+<h3 id="mistake-2-union-concat"><bdi dir="ltr">Mistake 2:</bdi> استخدام <code>Union()</code> بدلاً من <code>Concat()</code> عند دمج قائمتين متأكد أنهما بلا تكرار</h3>
+<p><strong>BAD:</strong> <code>Union()</code> يبني <code>HashSet</code> في الذاكرة (<code>O(N)</code> <bdi dir="ltr">RAM)</bdi> وفي <bdi dir="ltr">SQL</bdi> يولّد <code>UNION</code> (يعمل <code>Sort/Hash Distinct</code> مكلف!).<br/>
+<strong>GOOD:</strong> استخدم <strong><code>Concat()</code></strong> (<code>UNION ALL</code> في <bdi dir="ltr">SQL</bdi> — صفر <bdi dir="ltr">Deduplication Overhead</bdi>!).</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>استخدم <code>DistinctBy</code>, <code>UnionBy</code>, <code>IntersectBy</code>, <code>ExceptBy</code> (.NET 6+)</strong> بدلاً من كتابة <code>IEqualityComparer&lt;T&gt;</code> <bdi dir="ltr">boilerplate</bdi> متكرر.</li>
+<li><strong>استخدم <code>record</code></strong> للـ <bdi dir="ltr">DTOs</bdi> والكيانات التي تحتاج <bdi dir="ltr">Value Equality</bdi> في <bdi dir="ltr">Set Operators.</bdi></li>
+<li><strong>مرّر <code>StringComparer.OrdinalIgnoreCase</code></strong> مع <code>Distinct</code>/<code>Union</code>/<code>Except</code> على النصوص عند تجاهل حالة الأحرف.</li>
+<li><strong>استخدم <code>Concat()</code> بدلاً من <code>Union()</code></strong> عندما تعلم مسبقاً أن المجموعتين منفصلتان (<bdi dir="ltr">Disjoint)</bdi> لتوفير <bdi dir="ltr">CPU</bdi> و <bdi dir="ltr">RAM.</bdi></li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>الترتيب المحفوظ في <code>Distinct()</code> و <code>Union()</code>:</strong> على عكس <code>SQL DISTINCT</code> الذي قد يغيّر الترتيب، فإن <code>Enumerable.Distinct()</code> و <code>Union()</code> في <bdi dir="ltr">LINQ to Objects</bdi> يضمنان الحفاظ على <strong>ترتيب أول ظهور لكل عنصر</strong> (<bdi dir="ltr">Streaming</bdi> مع <code>HashSet</code> داخلي!).</li>
+<li><strong>تذكر سلوك <code>ExceptBy</code> السحري:</strong> لأن <code>ExceptBy</code> تقبل <code>IEnumerable&lt;TKey&gt;</code> كمعامل ثانٍ (مثلاً <code>HashSet&lt;string&gt;</code> من الـ <bdi dir="ltr">SKUs)</bdi>، فهي تتيح لك مقارنة قائمة <code>List&lt;Product&gt;</code> مباشرة مع قائمة <code>List&lt;string&gt;</code> من المعرّفات دون الحاجة لتحويل أو عمل <code>Join</code>!</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-union-concat-linq-aexceptb-bexcepta"><bdi dir="ltr">Q1 (Junior):</bdi> إيه الفرق بين <code>Union()</code> و <code>Concat()</code> في <bdi dir="ltr">LINQ</bdi>، وإيه الفرق بين <code>a.Except(b)</code> و <code>b.Except(a)</code>؟</h3>
+<p><strong>Model Answer:</strong>
+<strong><code>Union()</code></strong> يدمج القائمتين مع <strong>إزالة التكرارات</strong> (مثل <code>SQL UNION</code>)، بينما <strong><code>Concat()</code></strong> يدمجهما مع <strong>إبقاء كل التكرارات</strong> (مثل <code>SQL UNION ALL</code>). و <strong><code>Except()</code> غير متماثلة</strong>: <code>a.Except(b)</code> تعطي العناصر الموجودة في <code>a</code> فقط، بينما <code>b.Except(a)</code> تعطي العناصر الموجودة في <code>b</code> فقط!
+- <strong>Follow-up:</strong> كيف تحسب الفرق المتماثل (العناصر غير المشتركة في القائمتين معاً)؟ (الإجابة: <code>a.Except(b).Concat(b.Except(a))</code>).
+- <strong>Red Flag Answer:</strong> "<code>a.Except(b)</code> تساوي <code>b.Except(a)</code> دائماً."</p>
+<h3 id="q2-mid-list1intersectlist2count-0-new-product-id-1-3"><bdi dir="ltr">Q2 (Mid):</bdi> لماذا يرجع <code>list1.Intersect(list2).Count()</code> قيمة <code>0</code> عندما تحتوي كل قائمة على <code>new Product { Id = 1 }</code> (كلاس عادي)، وكيف تصلحها بـ 3 طرق؟</h3>
+<p><strong>Model Answer:</strong>
+لأن <code>Product</code> كلاس عادي يستخدم <strong>Reference Equality</strong> افتراضياً، والكائنان في موقعين مختلفين في الـ <bdi dir="ltr">Heap</bdi> فيعتبرهما <code>Intersect</code> مختلفين! طرق الإصلاح الثلاث:
+1. استخدام <strong><code>list1.IntersectBy(list2.Select(p =&gt; p.Id), p =&gt; p.Id)</code></strong> (.<bdi dir="ltr">NET 6+).
+2.</bdi> تحويل <code>Product</code> إلى <strong><code>record</code></strong> (يولّد <code>Equals</code> و <code>GetHashCode</code> بالقيمة).
+3. عمل <bdi dir="ltr">Override</bdi> لـ <strong><code>Equals()</code> و <code>GetHashCode()</code></strong> معاً (أو تمرير <code>IEqualityComparer&lt;Product&gt;</code>).
+- <strong>Follow-up:</strong> ماذا يحدث لو عملت <bdi dir="ltr">Override</bdi> لـ <code>Equals()</code> ونسيت <code>GetHashCode()</code>؟ (الإجابة: سيفشل <code>Intersect</code>/<code>Distinct</code> لأن الـ <code>HashSet</code> الداخلي يفحص <code>GetHashCode()</code> أولاً!).
+- <strong>Red Flag Answer:</strong> "<code>Intersect</code> بيقارن كل <bdi dir="ltr">Properties</bdi> الكلاس تلقائياً."</p>
+<h3 id="q3-senior-delta-50000-api-50000-on-nested-loops"><bdi dir="ltr">Q3 (Senior):</bdi> كيف تحسب الـ <bdi dir="ltr">Delta (</bdi>عناصر للإضافة / للتحديث / للحذف) بين 50,000 سجل قادم من <bdi dir="ltr">API</bdi> و 50,000 سجل في الذاكرة بتعقيد <code>O(N)</code> بدون <bdi dir="ltr">Nested Loops</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+باستخدام عائلة مشغلات <code>.NET 6+</code> المبنية على <code>HashSet</code> الداخلي (<code>O(N + M)</code>):
+- للإضافة: <code>incoming.ExceptBy(existing.Select(e =&gt; e.Id), x =&gt; x.Id)</code>
+- للحذف: <code>existing.ExceptBy(incoming.Select(i =&gt; i.Id), x =&gt; x.Id)</code>
+- للتحديث: <code>incoming.IntersectBy(existing.Select(e =&gt; e.Id), x =&gt; x.Id)</code>
+مع تجنب <bdi dir="ltr">Multiple Enumeration</bdi> بتحويل قوائم الـ <bdi dir="ltr">IDs</bdi> إلى <code>List</code>/<code>HashSet</code> مرة واحدة!
+- <strong>Follow-up:</strong> هل <code>Union()</code> و <code>Distinct()</code> في <bdi dir="ltr">LINQ to Objects</bdi> فورية أم مؤجلة؟ (الإجابة: <strong>Deferred Execution</strong> — وتحتفظ بترتيب أول ظهور لكل عنصر!).
+- <strong>Red Flag Answer:</strong> "نعمل <code>foreach</code> جوه <code>foreach</code> للبحث عن المتطابق." (<code>O(N^2)</code> = 2.5 مليار مقارنة!).</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>النتيجة</th>
+<th>البديل للكائنات (.<bdi dir="ltr">NET 6+)</bdi></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a.Distinct()</code></td>
+<td>إزالة التكرارات (أول ظهور)</td>
+<td><code>a.DistinctBy(x =&gt; x.Key)</code></td>
+</tr>
+<tr>
+<td><code>a.Union(b)</code></td>
+<td>دمج بدون تكرار (<code>UNION</code>)</td>
+<td><code>a.UnionBy(b, x =&gt; x.Key)</code></td>
+</tr>
+<tr>
+<td><code>a.Intersect(b)</code></td>
+<td>المشترك فقط (<code>INTERSECT</code>)</td>
+<td><code>a.IntersectBy(bKeys, x =&gt; x.Key)</code></td>
+</tr>
+<tr>
+<td><code>a.Except(b)</code></td>
+<td>في <code>a</code> وليس في <code>b</code> (<code>EXCEPT</code>)</td>
+<td><code>a.ExceptBy(bKeys, x =&gt; x.Key)</code></td>
+</tr>
+<tr>
+<td><strong>كائنات <code>class</code> عادية</strong></td>
+<td>تقارن <bdi dir="ltr">Reference -&gt;</bdi> استخدم <code>*By</code> أو <code>record</code> أو <code>Equals</code> + <code>GetHashCode</code>!</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 06: Grouping (`GroupBy`, `ToLookup`) &amp; Joining (`Join`, `GroupJoin` / Left Join)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-element-operators.html">Unit 01</a><a href="02-aggregation-operators.html">Unit 02</a><a href="03-quantifiers.html">Unit 03</a><a href="04-partitioning-operators.html">Unit 04</a><a href="05-set-operators.html">Unit 05</a><a href="06-grouping-and-joining.html">Unit 06</a><a href="07-generation-and-conversion.html">Unit 07</a><a href="08-combining-operators.html">Unit 08</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-06-grouping-groupby-tolookup-joining-join-groupjoin-left-join">Unit 06: Grouping (<code>GroupBy</code>, <code>ToLookup</code>) &amp; Joining (<code>Join</code>, <code>GroupJoin</code> / Left Join)</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Session 02 — Section 06 (Grouping: <code>GroupBy</code>, <code>GroupBy</code> + Aggregation, Query Syntax <code>group by into</code>, Composite Keys, Quick Checks Q1–Q3) + Agenda <code>ToLookup</code> + Cheat Sheet &amp; Exercise #8 (<code>Join</code> &amp; <code>GroupJoin</code> Left Join)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 6/8/9/10 (<code>System.Linq</code>)</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Section 06 — Grouping</strong> (+ <code>ToLookup</code> من الأجندة، و <code>Join</code>/<code>GroupJoin</code> من الـ <bdi dir="ltr">Cheat Sheet</bdi> و <bdi dir="ltr">Exercise #8)</bdi> كيفية تجميع البيانات وربط التسلسلات في <bdi dir="ltr">LINQ:</bdi></p>
+<ul>
+<li><strong><code>GroupBy()</code> (تنفيذ مؤجل — <bdi dir="ltr">Deferred Buffering):</bdi></strong></li>
+<li>تقسّم التسلسل إلى مجموعات تشترك في نفس المفتاح؛ كل مجموعة نوعها <strong><code>IGrouping&lt;TKey, TElement&gt;</code></strong> لها خاصية <strong><code>Key</code></strong> وهي نفسها <code>IEnumerable&lt;TElement&gt;</code> يمكنك عمل <code>foreach</code> أو <bdi dir="ltr">Aggregation</bdi> عليها!</li>
+<li><strong>ملاحظة الترتيب المهمة (<bdi dir="ltr">Exercise #2</bdi>!):</strong> المجموعات تظهر <strong>بنفس ترتيب أول ظهور لكل مفتاح</strong> في البيانات (لا تُفرز تلقائياً أبداً!).</li>
+<li><strong><code>GroupBy()</code> + Aggregation + <code>HAVING</code>:</strong></li>
+<li>حساب الإحصائيات لكل قسم: <code>.GroupBy(e =&gt; e.Dept).Select(g =&gt; new { Dept = g.Key, Count = g.Count(), Avg = g.Average(e =&gt; e.Salary), Top = g.MaxBy(e =&gt; e.Salary)!.Name })</code>.</li>
+<li><strong>المقابل لـ <bdi dir="ltr">SQL</bdi> <code>HAVING</code>:</strong> هو وضع <strong><code>.Where(g =&gt; g.Count() &gt; 1)</code> بعد <code>GroupBy()</code></strong> (بينما <code>.Where()</code> قبل <code>GroupBy()</code> هو <bdi dir="ltr">SQL</bdi> <code>WHERE</code>!).</li>
+<li><strong>Query Syntax (<code>group e by e.Dept into g</code>) &amp; Composite Keys:</strong></li>
+<li><code>from e in employees group e by e.Dept into g where g.Count() &gt; 1 select new { Dept = g.Key, Total = g.Sum(e =&gt; e.Salary) }</code>.</li>
+<li><strong>التجميع بأكثر من عمود (<bdi dir="ltr">Composite Key):</bdi></strong> باستخدام <strong>Anonymous Type</strong>: <code>.GroupBy(e =&gt; new { e.Dept, Senior = e.Age &gt;= 30 })</code> (يعمل بسحر لأن الـ <bdi dir="ltr">Anonymous Types</bdi> تقارن بالقيمة!).</li>
+<li><strong><code>ToLookup()</code> (من <bdi dir="ltr">Agenda 06):</bdi></strong></li>
+<li>تشبه <code>GroupBy()</code> في تجميع العناصر بالمفتاح (<code>ILookup&lt;TKey, TElement&gt;</code>)، لكنها <strong><bdi dir="ltr">Immediate Execution (</bdi>فورية!)</strong> وتبني جدول <bdi dir="ltr">Hash</bdi> سريع (<code>O(1)</code>) للوصول المباشر بالمفتاح: <code>lookup["IT"]</code>! والميزة العبقريّة: <strong>إذا طلبت مفتاحاً غير موجود (<code>lookup["Unknown"]</code>)، لا ترمي <code>KeyNotFoundException</code> مثل <code>Dictionary</code>، بل ترجع تسلسلاً فارغاً بأمان!</strong></li>
+<li><strong><code>Join()</code> (Inner Join) &amp; <code>GroupJoin()</code> + <code>DefaultIfEmpty()</code> (Left Join — Exercise #8!):</strong></li>
+<li><strong><code>emps.Join(depts, e =&gt; e.DeptId, d =&gt; d.Id, (e, d) =&gt; e.Name + "-" + d.Name)</code>:</strong> هو <strong>Inner Join</strong> — أي موظف ليس له قسم مطابق (مثل <code>Omar</code> بـ <code>DeptId = 9</code> في <bdi dir="ltr">Exercise #8)</bdi> يتم استبعاده!</li>
+<li>ولعمل <strong>Left Outer Join</strong> في <bdi dir="ltr">LINQ</bdi> نستخدم <strong><code>GroupJoin</code> + <code>SelectMany</code> + <code>DefaultIfEmpty()</code></strong> (أو <code>.LeftJoin()</code> الجديدة في <strong>.NET 10</strong>!).</li>
+<li><strong>Quick Checks (Q1–Q3):</strong> <code>{"apple","avocado","banana","cherry"}.GroupBy(w =&gt; w[0]).Count()</code> = <code>3</code>؛ قراءة مفتاح المجموعة = <code>g.Key</code>؛ المقابل لـ <code>HAVING COUNT(*) &gt; 1</code> = <code>GroupBy(e =&gt; e.Dept).Where(g =&gt; g.Count() &gt; 1)</code>.</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong>Deck Note &amp; Modern .NET 10 Highlight:</strong>
+1. السلايدز قفزت في الترقيم من <code>SECTION 06</code> (<bdi dir="ltr">Grouping)</bdi> إلى <code>SECTION 08</code> (<bdi dir="ltr">Generation</bdi> &amp; <bdi dir="ltr">Conversion)</bdi> بدون شرائح منفصلة لـ <code>ToLookup</code> و <code>Joining</code> رغم ذكرهما في الـ <bdi dir="ltr">Agenda</bdi> والـ <bdi dir="ltr">Cheat Sheet</bdi> و <bdi dir="ltr">Exercise #8</bdi> — لذلك غطيناهما بالكامل هنا حتى لا تكون هناك أي فجوة!
+2. <strong>ميزة .<bdi dir="ltr">NET 10</bdi> الجديدة (<code>LeftJoin</code> &amp; <code>RightJoin</code>):</strong> بدءاً من <strong>.NET 10</strong>، أضافت مايكروسوفت أخيراً <code>Enumerable.LeftJoin</code> و <code>Enumerable.RightJoin</code> بشكل أصلي مباشر في <code>System.Linq</code> لتسهيل الـ <bdi dir="ltr">Left Join</bdi> بدون تعقيد <code>GroupJoin + SelectMany + DefaultIfEmpty</code>!</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<ul>
+<li><strong><code>GroupBy(e =&gt; e.Dept)</code>:</strong> زي <strong>فرز البريد في صناديق حسب المحافظة</strong> — كل صندوق مكتوب عليه اسم المحافظة (<code>group.Key</code>) وجواه كل الجوابات اللي رايحة المحافظة دي!</li>
+<li><strong><code>ToLookup(e =&gt; e.Dept)</code>:</strong> زي ما تحط الصناديق دي في <strong>خزانة مرقمة جاهزة فوراً</strong> بحيث تسحب صندوق <code>"IT"</code> في ثانية (<code>lookup["IT"]</code>)، ولو سحبت صندوق <code>"Mars"</code> غير موجود يرجعلك فاضي من غير ما يضرب!</li>
+<li><strong><code>Join</code> vs <code>GroupJoin + DefaultIfEmpty</code>:</strong></li>
+<li><strong><code>Join</code> (Inner Join):</strong> لو موظف رقم قسمه <code>9</code> والقسم <code>9</code> مش موجود -&gt; الموظف بيقع من التقرير!</li>
+<li><strong><code>Left Join</code> (<code>GroupJoin + DefaultIfEmpty</code>):</strong> الموظف بيفضل موجود في التقرير ومكتوب قصاده <code>"No Dept"</code>!</li>
+</ul>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-complete-runnable-c-examples-groupby-tolookup-join-left-join-verified-on-net-100">3.1 Complete Runnable C# Examples: <code>GroupBy</code>, <code>ToLookup</code>, <code>Join</code> &amp; Left Join (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">record</span><span class="w"> </span><span class="nf">Emp</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">DeptId</span><span class="p">,</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Salary</span><span class="p">);</span>
+<span class="k">record</span><span class="w"> </span><span class="nf">Dept</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">);</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">depts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dept</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"HR"</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Dept</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"IT"</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">emps</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Emp</span><span class="p">(</span><span class="s">"Ali"</span><span class="p">,</span><span class="w">  </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">8000m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Emp</span><span class="p">(</span><span class="s">"Sara"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">9000m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Emp</span><span class="p">(</span><span class="s">"Mona"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mf">15000m</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">Emp</span><span class="p">(</span><span class="s">"Omar"</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mf">7000m</span><span class="p">)</span><span class="w"> </span><span class="c1">// DeptId = 9 has NO matching department!</span>
+<span class="p">};</span>
+
+<span class="c1">// 1) GroupBy + HAVING (Where after GroupBy) + Aggregation</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">deptStats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emps</span>
+<span class="w">    </span><span class="p">.</span><span class="n">GroupBy</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">DeptId</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">g</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">g</span><span class="p">.</span><span class="n">Count</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="c1">// SQL HAVING</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">g</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">DeptId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g</span><span class="p">.</span><span class="n">Key</span><span class="p">,</span><span class="w"> </span><span class="n">Cnt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g</span><span class="p">.</span><span class="n">Count</span><span class="p">(),</span><span class="w"> </span><span class="n">Total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g</span><span class="p">.</span><span class="n">Sum</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Salary</span><span class="p">)</span><span class="w"> </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToList</span><span class="p">();</span>
+
+<span class="c1">// 2) ToLookup (Immediate O(1) dictionary-like access; missing key returns empty, NO exception!)</span>
+<span class="n">ILookup</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="n">Emp</span><span class="o">&gt;</span><span class="w"> </span><span class="n">lookup</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emps</span><span class="p">.</span><span class="n">ToLookup</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">DeptId</span><span class="p">);</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">hrCount</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">lookup</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">Count</span><span class="p">();</span><span class="w">   </span><span class="c1">// 2</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">missingCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lookup</span><span class="p">[</span><span class="mi">999</span><span class="p">].</span><span class="n">Count</span><span class="p">();</span><span class="w"> </span><span class="c1">// 0 (Safe — no KeyNotFoundException!)</span>
+
+<span class="c1">// 3) Inner Join (Exercise #8) — drops Omar (DeptId 9)!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emps</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span>
+<span class="w">    </span><span class="n">depts</span><span class="p">,</span>
+<span class="w">    </span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">DeptId</span><span class="p">,</span>
+<span class="w">    </span><span class="n">d</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">$"{e.Name}-{d.Name}"</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// ["Ali-HR", "Sara-HR", "Mona-IT"]</span>
+
+<span class="c1">// 4) Left Outer Join (Classic GroupJoin + SelectMany + DefaultIfEmpty) — keeps Omar!</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">leftClassic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emps</span>
+<span class="w">    </span><span class="p">.</span><span class="n">GroupJoin</span><span class="p">(</span><span class="n">depts</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">DeptId</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">ds</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">ds</span><span class="w"> </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="n">SelectMany</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">ds</span><span class="p">.</span><span class="n">DefaultIfEmpty</span><span class="p">(),</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">$"{x.e.Name}-{d?.Name ?? "</span><span class="n">NoDept</span><span class="s">"}"</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// ["Ali-HR", "Sara-HR", "Mona-IT", "Omar-NoDept"]</span>
+
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"HR={hrCount}, Missing={missingCount} | Inner={string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", inner)} | Left={string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", leftClassic)}"</span><span class="p">);</span>
+</code></pre></div>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>التقيد الصارم لـ <code>GroupBy</code> في <bdi dir="ltr">EF Core (SQL Translation Rule):</bdi></strong>
+   في <strong>LINQ to Objects</strong> يمكنك فعل <code>foreach</code> على عناصر كل مجموعة بعد <code>GroupBy</code>. لكن في <strong>EF Core (SQL Server)</strong>، قاعدة <bdi dir="ltr">SQL</bdi> <code>GROUP BY</code> الصارمة تنص على أن <code>Select</code> بعد <code>GroupBy</code> يجب أن يحتوي <strong>فقط على <code>g.Key</code> ودوال التجميع (<code>g.Count()</code>, <code>g.Sum()</code>, <code>g.Max()</code>, <code>g.Min()</code>, <code>g.Average()</code>)</strong>! محاولة إرجاع عناصر المجموعة كاملة بدون <bdi dir="ltr">Aggregation</bdi> في <bdi dir="ltr">EF Core</bdi> قد تفشل أو تولّد استعلامات معقدة جداً!</li>
+<li><strong><code>ToLookup</code> غير قابل للتعديل (<bdi dir="ltr">Immutable):</bdi></strong> على عكس <code>Dictionary&lt;K, List&lt;V&gt;&gt;</code>، كائن <code>ILookup&lt;TKey, TElement&gt;</code> للقراءة فقط بعد إنشائه؛ مثالي لبناء <bdi dir="ltr">Index</bdi> سريع في الذاكرة للبحث المتكرر <code>O(1)</code>!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-groupby-vs-tolookup-vs-todictionary">5.1 <code>GroupBy()</code> vs <code>ToLookup()</code> vs <code>ToDictionary()</code></h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th><code>GroupBy()</code></th>
+<th><code>ToLookup()</code></th>
+<th><code>ToDictionary()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>نوع التنفيذ</strong></td>
+<td><strong>Deferred</strong> (يعيد التجميع مع كل <bdi dir="ltr">Loop</bdi>!)</td>
+<td><strong>Immediate</strong> (مخزّن في <bdi dir="ltr">Hash Table</bdi>!)</td>
+<td><strong>Immediate</strong> (Hash Table)</td>
+</tr>
+<tr>
+<td><strong>نوع الإرجاع</strong></td>
+<td><code>IEnumerable&lt;IGrouping&lt;K, V&gt;&gt;</code></td>
+<td><code>ILookup&lt;K, V&gt;</code></td>
+<td><code>Dictionary&lt;K, V&gt;</code></td>
+</tr>
+<tr>
+<td><strong>تكرار نفس المفتاح (1-<bdi dir="ltr">to-Many)</bdi></strong></td>
+<td><strong>مسموح</strong> (مجموعة عناصر لكل مفتاح)</td>
+<td><strong>مسموح</strong> (مجموعة عناصر لكل مفتاح)</td>
+<td><strong>يرمي <code>ArgumentException</code>!</strong> (1-<bdi dir="ltr">to-1</bdi> فقط)</td>
+</tr>
+<tr>
+<td><strong>الوصول لمفتاح غير موجود</strong></td>
+<td>لا يوجد <bdi dir="ltr">Indexer</bdi> مباشر</td>
+<td><strong>يرجع تسلسلاً فارغاً بأمان</strong></td>
+<td><strong>يرمي <code>KeyNotFoundException</code>!</strong></td>
+</tr>
+<tr>
+<td><strong>القابلية للتعديل</strong></td>
+<td>غير قابل للتعديل</td>
+<td><bdi dir="ltr">Immutable (</bdi>للقراءة فقط)</td>
+<td>Mutable (<code>Add</code>/<code>Remove</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> إذا كنت ستلف على المجموعات <strong>مرة واحدة فقط</strong> (أو في <bdi dir="ltr">EF Core)</bdi> استخدم <strong><code>GroupBy()</code></strong>؛ وإذا كنت ستبحث بالمفتاح <strong>عشرات/آلاف المرات في الذاكرة (<code>lookup[deptId]</code>)</strong> فاستخدم <strong><code>ToLookup()</code></strong> (<code>O(1)</code> وآمن عند غياب المفتاح)!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong><code>IGrouping&lt;TKey, TElement&gt;</code>:</strong> واجهة تمثل مجموعة واحدة ناتجة عن <code>GroupBy</code> تحمل المفتاح <code>Key</code> وعناصر المجموعة.</li>
+<li><strong><code>ILookup&lt;TKey, TElement&gt;</code>:</strong> بنية فهرسة فورية غير قابلة للتعديل تربط كل مفتاح بتسلسل عناصره (<code>1-to-Many</code>) ببحث <code>O(1)</code>.</li>
+<li><strong><code>Join()</code>:</strong> مشغّل ربط داخلي (<code>INNER JOIN</code>) يجمع العناصر المتطابقة في المفتاح بين تسلسلين ويستبعد غير المتطابقة.</li>
+<li><strong><code>GroupJoin()</code>:</strong> مشغّل ربط تجميعي يربط كل عنصر من التسلسل الأيسر بتسلسل كل العناصر المطابقة له من الأيمن (أساس <code>LEFT JOIN</code>).</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في معالجة استيراد 50,000 سطر فاتورة وربطها بالطلبات في الذاكرة داخل خدمة <bdi dir="ltr">ASP.NET Core</bdi> بدون <bdi dir="ltr">Nested Loops (</bdi><code>O(N^2)</code>):</p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// بناء Lookup مرة واحدة بـ O(N) ثم الوصول لبنود كل طلب بـ O(1) بدون KeyNotFoundException!</span>
+<span class="n">ILookup</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="n">OrderItem</span><span class="o">&gt;</span><span class="w"> </span><span class="n">itemsByOrder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allItems</span><span class="p">.</span><span class="n">ToLookup</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">OrderId</span><span class="p">);</span>
+<span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">order</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">orders</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">decimal</span><span class="w"> </span><span class="n">orderTotal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">itemsByOrder</span><span class="p">[</span><span class="n">order</span><span class="p">.</span><span class="n">Id</span><span class="p">].</span><span class="n">Sum</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Qty</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>وبهذه الطريقة ينخفض زمن المعالجة من عدة ثوانٍ إلى بضع مللي ثوانٍ فقط!</p>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-groupby-exercise-2"><bdi dir="ltr">Mistake 1:</bdi> افتراض أن <code>GroupBy()</code> ترتب المفاتيح تصاعدياً تلقائياً (<bdi dir="ltr">Exercise #2</bdi>!)</h3>
+<p><strong>BAD:</strong> توقع أن <code>new[] { "one", "two", "three", "four" }.GroupBy(w =&gt; w.Length)</code> تخرج مرتبة <code>3, 4, 5</code> -&gt; خطأ! تخرج <strong><code>3, 5, 4</code></strong> (ترتيب أول ظهور!).<br/>
+<strong>GOOD:</strong> أضف <strong><code>.OrderBy(g =&gt; g.Key)</code></strong> صراحة إذا كنت تحتاج المفاتيح مرتبة!</p>
+<h3 id="mistake-2-where-groupby-having"><bdi dir="ltr">Mistake 2:</bdi> وضع <code>Where</code> قبل <code>GroupBy</code> عندما تقصد <code>HAVING</code> (أو العكس!)</h3>
+<p><strong>BAD:</strong> <code>Where</code> قبل <code>GroupBy</code> يفلتر <strong>الصفوف الفردية</strong> (<code>SQL WHERE</code>)، وليس المجموعات!<br/>
+<strong>GOOD:</strong> لفلترة المجموعات (<code>SQL HAVING COUNT(*) &gt; 1</code>) ضع <strong><code>.Where(g =&gt; g.Count() &gt; 1)</code> بعد <code>GroupBy()</code></strong>!</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>استخدم <code>ToLookup()</code></strong> بدلاً من <code>GroupBy()</code> كلما احتجت البحث المتكرر بالمفتاح داخل حلقات <code>foreach</code>.</li>
+<li><strong>أضف <code>.OrderBy(g =&gt; g.Key)</code></strong> بعد <code>GroupBy()</code> إذا كان ترتيب المجموعات مهماً للعرض.</li>
+<li><strong>استخدم <bdi dir="ltr">Anonymous Type (</bdi><code>new { e.Dept, e.Year }</code>)</strong> للمفاتيح المركبة في <code>GroupBy</code> و <code>Join</code>.</li>
+<li><strong>استخدم <bdi dir="ltr">Navigation Properties</bdi> في <bdi dir="ltr">EF Core</bdi></strong> (<code>o.Customer.Name</code>) عندما تكون العلاقات معرفة، فهي أنظف من كتابة <code>Join</code> اليدوي!</li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>كيف يعمل <code>Enumerable.Join()</code> داخلياً في .<bdi dir="ltr">NET</bdi>؟ (<code>Hash Join O(N + M)</code>!):</strong>
+  تقوم <code>Join()</code> في <bdi dir="ltr">LINQ to Objects</bdi> بتحميل التسلسل الثاني (<code>inner</code>) إلى <strong><code>Lookup</code></strong> في الذاكرة (<code>O(M)</code>), ثم تمر على التسلسل الأول (<code>outer</code>) وتبحث في الـ <bdi dir="ltr">Hash Table</bdi> بـ <code>O(1)</code> -&gt; لذلك التعقيد الكلي <strong><code>O(N + M)</code></strong>! <strong>نصيحة أداء:</strong> ضع دائماً التسلسل <strong>الأصغر</strong> في الطرف الثاني (<code>inner</code>) لتقليل حجم الـ <bdi dir="ltr">Lookup</bdi> في <bdi dir="ltr">RAM</bdi>!</li>
+<li><strong>تذكر <code>.NET 10</code> <code>LeftJoin</code>:</strong> في .<bdi dir="ltr">NET 10</bdi> أصبحت كتابة <bdi dir="ltr">Left Join</bdi> بنظافة <code>emps.LeftJoin(depts, e =&gt; e.DeptId, d =&gt; d.Id, (e, d) =&gt; $"{e.Name}-{d?.Name ?? "NoDept"}")</code> مباشرة دون <code>GroupJoin + SelectMany + DefaultIfEmpty</code>!</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-groupby-sql-having"><bdi dir="ltr">Q1 (Junior):</bdi> ما نوع كل عنصر يرجعه <code>GroupBy()</code>، وبأي ترتيب تظهر المجموعات، وكيف تكتب المقابل لـ <code>SQL HAVING</code>؟</h3>
+<p><strong>Model Answer:</strong>
+كل عنصر هو <strong><code>IGrouping&lt;TKey, TElement&gt;</code></strong> يحتوي على <strong><code>g.Key</code></strong> وعناصر المجموعة. تظهر المجموعات بـ <strong>ترتيب أول ظهور لكل مفتاح</strong> (غير مفروزة تلقائياً!). والمقابل لـ <code>SQL HAVING</code> هو وضع <strong><code>.Where(g =&gt; g.Count() &gt; 1)</code> بعد <code>GroupBy()</code></strong>.
+- <strong>Follow-up:</strong> كيف تجمع على عمودين معاً في <bdi dir="ltr">LINQ</bdi>؟ (الإجابة: باستخدام <strong>Anonymous Type</strong>: <code>.GroupBy(e =&gt; new { e.Dept, e.Year })</code> لأن <bdi dir="ltr">Anonymous Types</bdi> تقارن بالقيمة!).
+- <strong>Red Flag Answer:</strong> "<code>GroupBy</code> بترتب المفاتيح تصاعدياً أوتوماتيك."</p>
+<h3 id="q2-mid-groupby-tolookup-linq"><bdi dir="ltr">Q2 (Mid):</bdi> إيه الفرق الجوهري بين <code>GroupBy()</code> و <code>ToLookup()</code> في <bdi dir="ltr">LINQ</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+<strong><code>GroupBy()</code></strong> مؤجلة التنفيذ (<strong>Deferred</strong>) وتُستخدم للمرور على المجموعات مرة واحدة (وتُترجم إلى <code>GROUP BY</code> في <bdi dir="ltr">EF Core)</bdi>، وليس لها <bdi dir="ltr">Indexer</bdi> مباشر. أما <strong><code>ToLookup()</code></strong> فتنفّذ <strong>فورياً (<code>Immediate</code>)</strong> وتبني <bdi dir="ltr">Hash Table</bdi> في الذاكرة (<code>ILookup&lt;K, V&gt;</code>) يتيح البحث المباشر بـ <code>O(1)</code> (<code>lookup[key]</code>)؛ وعند طلب مفتاح غير موجود ترجع تسلسلاً فارغاً بأمان دون رمي <code>KeyNotFoundException</code>!
+- <strong>Follow-up:</strong> ما الفرق بين <code>ToLookup()</code> و <code>ToDictionary()</code>؟ (الإجابة: <code>ToDictionary</code> تقبل قيمة واحدة فقط لكل مفتاح وترمي <code>ArgumentException</code> عند التكرار و <code>KeyNotFoundException</code> عند الغياب، بينما <code>ToLookup</code> تدعم <code>1-to-Many</code> ولا ترمي عند الغياب).
+- <strong>Red Flag Answer:</strong> "<code>ToLookup</code> مؤجلة التنفيذ زي <code>GroupBy</code>."</p>
+<h3 id="q3-senior-left-outer-join-linq-inner-enumerablejoin"><bdi dir="ltr">Q3 (Senior):</bdi> كيف تنفّذ <code>LEFT OUTER JOIN</code> في <bdi dir="ltr">LINQ</bdi>، ولماذا يفضّل وضع التسلسل الأصغر كـ <code>inner</code> في <code>Enumerable.Join()</code>؟</h3>
+<p><strong>Model Answer:</strong>
+في .<bdi dir="ltr">NET 6</bdi>–9 ننفذ <code>LEFT JOIN</code> بدمج <strong><code>GroupJoin</code> + <code>SelectMany</code> + <code>DefaultIfEmpty()</code></strong> (وفي <strong>.NET 10</strong> مباشرة عبر <strong><code>LeftJoin()</code></strong>!). أما في <code>Enumerable.Join(outer, inner, outerKey, innerKey, selector)</code> فإن .<bdi dir="ltr">NET</bdi> تحمّل <code>inner</code> بالكامل في <strong><code>Lookup</code> Hash Table</strong> في <bdi dir="ltr">RAM</bdi> ثم تمر على <code>outer</code> بـ <bdi dir="ltr">Streaming</bdi>! لذا وضع التسلسل <strong>الأصغر</strong> كـ <code>inner</code> يقلل استهلاك الذاكرة بشكل كبير مع الحفاظ على تعقيد <code>O(N + M)</code>!
+- <strong>Follow-up:</strong> في <bdi dir="ltr">Exercise #8</bdi>، لماذا اختفى <code>Omar</code> (<code>DeptId = 9</code>) من نتيجة <code>emps.Join(depts, e =&gt; e.DeptId, d =&gt; d.Id, selector)</code>؟ (الإجابة: لأن <code>Join()</code> هي <code>INNER JOIN</code> فتسقط العناصر التي لا يوجد لها مفتاح مطابق).
+- <strong>Red Flag Answer:</strong> "<code>Join()</code> في <bdi dir="ltr">LINQ</bdi> بتعمل <code>LEFT JOIN</code> افتراضياً."</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>التنفيذ</th>
+<th>الاستخدام السريع</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GroupBy(e =&gt; e.Dept)</code></td>
+<td>Deferred</td>
+<td>تجميع بالمفتاح (<code>g.Key</code>) — يحفظ ترتيب أول ظهور</td>
+</tr>
+<tr>
+<td><code>GroupBy(e =&gt; e.Dept).Where(g =&gt; g.Count() &gt; 1)</code></td>
+<td>Deferred</td>
+<td>المقابل لـ <code>SQL HAVING</code></td>
+</tr>
+<tr>
+<td><code>ToLookup(e =&gt; e.Dept)</code></td>
+<td><strong>Immediate</strong></td>
+<td>بحث متكرر <code>O(1)</code> (<code>1-to-Many</code>)، مفتاح غائب = فارغ آمن</td>
+</tr>
+<tr>
+<td><code>a.Join(b, k1, k2, res)</code></td>
+<td>Deferred</td>
+<td><strong>Inner Join</strong> (يسقط غير المطابق)</td>
+</tr>
+<tr>
+<td><code>GroupJoin</code> + <code>SelectMany</code> + <code>DefaultIfEmpty</code></td>
+<td>Deferred</td>
+<td><strong>Left Outer Join</strong> (وفي .<bdi dir="ltr">NET 10:</bdi> <strong><code>LeftJoin()</code></strong>!)</td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

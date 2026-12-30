@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 08: Combining Operators (`Concat`, `Append`, `Prepend`, `Zip`, `SequenceEqual`)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-element-operators.html">Unit 01</a><a href="02-aggregation-operators.html">Unit 02</a><a href="03-quantifiers.html">Unit 03</a><a href="04-partitioning-operators.html">Unit 04</a><a href="05-set-operators.html">Unit 05</a><a href="06-grouping-and-joining.html">Unit 06</a><a href="07-generation-and-conversion.html">Unit 07</a><a href="08-combining-operators.html">Unit 08</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-08-combining-operators-concat-append-prepend-zip-sequenceequal">Unit 08: Combining Operators (<code>Concat</code>, <code>Append</code>, <code>Prepend</code>, <code>Zip</code>, <code>SequenceEqual</code>)</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Session 02 — Section 09 / Agenda 08 (Combining: <code>Concat</code>, <code>Append</code>, <code>Prepend</code>, <code>Zip</code>, <code>SequenceEqual</code>, Quick Checks Q1–Q3, &amp; Session 02 Cheat Sheet)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 6/7/8/9/10 (<code>System.Linq</code>)</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Section 09 (Agenda 08) — Combining</strong> مشغلات دمج ومقارنة التسلسلات، وتُختتم بـ <strong>Session 02 Master Cheat Sheet</strong>:</p>
+<ul>
+<li><strong><code>Concat()</code>, <code>Append()</code>, &amp; <code>Prepend()</code> (Deferred Streaming):</strong></li>
+<li><strong><code>a.Concat(b)</code>:</strong> يدمج تسلسلين معاً <strong>مع الاحتفاظ بكل التكرارات</strong> (<code>{1,2,3}.Concat({3,4})</code> -&gt; <code>{1,2,3,3,4}</code>، عكس <code>Union</code> الذي يزيل التكرار!).</li>
+<li><strong><code>a.Append(4)</code>:</strong> يضيف عنصراً واحداً في <strong>نهاية</strong> التسلسل ويرجع تسلسلاً جديداً <strong>دون تعديل <code>a</code> الأصلية</strong> (عكس <code>List.Add()</code>!).</li>
+<li><strong><code>a.Prepend(0)</code> (من <bdi dir="ltr">Agenda 08):</bdi></strong> يضيف عنصراً واحداً في <strong>بداية</strong> التسلسل دون تعديل الأصل (<code>{1,2,3}.Prepend(0)</code> -&gt; <code>{0,1,2,3}</code>).</li>
+<li><strong><code>Zip()</code> — تزاوج العناصر بالتوازي (<bdi dir="ltr">Deferred Streaming):</bdi></strong></li>
+<li>يمشي على تسلسلين (أو <strong>ثلاثة تسلسلات في .<bdi dir="ltr">NET 6+</bdi>!</strong>) جنباً إلى جنب ويدمج العنصر #1 مع #1، و #2 مع #2:<ul>
+<li>مع <bdi dir="ltr">Selector:</bdi> <code>names.Zip(scores, (n, s) =&gt; $"{n}: {s}")</code>.</li>
+<li>بدون <bdi dir="ltr">Selector (Tuple Overload):</bdi> <code>foreach (var (name, score) in names.Zip(scores))</code>.</li>
+</ul>
+</li>
+<li><strong>أمان اختلاف الأطوال (Q2!):</strong> إذا اختلف طول القائمتين (مثلاً 3 و 2)، يتوقف <code>Zip</code> بأمان عند <strong>طول القائمة الأقصر (<code>2</code>)</strong> بدون أي <bdi dir="ltr">Exception</bdi>!</li>
+<li><strong><code>SequenceEqual()</code> — مقارنة تسلسلين بالعنصر والترتيب (<bdi dir="ltr">Immediate Execution</bdi>!):</strong></li>
+<li><code>a == b</code> للمصفوفات والقوائم تقارن <strong>المراجع (<code>false</code>)</strong>!</li>
+<li><code>a.SequenceEqual(b)</code> تقارن <strong>نفس العناصر وبنفس الترتيب بالضبط</strong> (وتعمل حتى بين أنواع مختلفة مثل <code>int[]</code> و <code>List&lt;int&gt;</code>!).</li>
+<li><strong>لتجاهل الترتيب عند المقارنة (.<bdi dir="ltr">NET 7+):</bdi></strong> <code>a.Order().SequenceEqual(c.Order())</code>!</li>
+<li><strong>Quick Checks (Q1–Q3):</strong> <code>{1,2}.Concat({2,3}).Count()</code> = <code>4</code>؛ <code>{1,2,3}.Zip({"a","b"})</code> ينتج <code>2</code> أزواج؛ <code>{1,2}.SequenceEqual({2,1})</code> = <strong><code>false</code></strong> (بسبب الترتيب!).</li>
+<li><strong>Session 02 Master Rule of Thumb:</strong> إذا رجّع المشغّل تسلسلاً (<code>IEnumerable&lt;T&gt;</code>) فهو عادةً <strong>Deferred</strong>؛ وإذا رجّع قيمة مفردة (<code>int</code>, <code>bool</code>, <code>T</code>) أو <bdi dir="ltr">Collection</bdi> مادية (<code>List</code>, <code>Dictionary</code>, <code>HashSet</code>) فهو <strong>Immediate</strong>!</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Additions (</bdi>ميزات .<bdi dir="ltr">NET 6+</bdi> القوية مع <code>Zip</code> و <code>SequenceEqual</code>):</strong>
+1. <strong>3-Way <code>Zip</code> (.NET 6+):</strong> يمكنك دمج <strong>3 تسلسلات معاً</strong> في <bdi dir="ltr">Tuple</bdi> ثلاثي بدون <bdi dir="ltr">Selector:</bdi> <code>foreach (var (id, name, score) in ids.Zip(names, scores))</code>!
+2. <strong><code>SequenceEqual</code> على الكائنات (<code>Classes</code>):</strong> مثل <bdi dir="ltr">Set Operators</bdi> تماماً، تستخدم <code>SequenceEqual</code> مقارنة <code>Equals</code> الافتراضية (<bdi dir="ltr">Reference Equality</bdi> للكلاسات العادية!)؛ لذا مع الكلاسات العادية مرّر <code>IEqualityComparer&lt;T&gt;</code> أو استخدم <code>record</code>!</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<ul>
+<li><strong><code>Concat</code> vs <code>Union</code>:</strong> تخيل عندك شريطين موسيقى؛ <strong><code>Concat</code></strong> تلزق الشريط الثاني بعد الأول كما هو حتى لو فيه أغنية مكررة؛ <strong><code>Union</code></strong> تلزقهم وتشيل الأغنية المكررة!</li>
+<li><strong><code>Append</code> / <code>Prepend</code>:</strong> تحط غلاف في آخر الكتاب (<code>Append</code>) أو في أوله (<code>Prepend</code>) على نسخة جديدة بدون ما تكتب على النسخة الأصلية!</li>
+<li><strong><code>Zip</code>:</strong> زي <strong>سوستة الجاكيت (<code>Zipper</code>)</strong>! بتربط السن رقم 1 من اليمين مع السن رقم 1 من الشمال، ولو ناحية أقصر من التانية السوستة بتقف عند الناحية الأقصر بهدوء!</li>
+<li><strong><code>SequenceEqual</code>:</strong> بتفحص هل الطابورين واقفين فيها <strong>نفس الأشخاص وبنفس الترتيب بالضبط</strong>!</li>
+</ul>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-complete-runnable-c-examples-verified-on-net-100">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// 1) Concat vs Union, Append &amp; Prepend (All Deferred &amp; Non-Mutating!)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">concatenated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">Concat</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">     </span><span class="c1">// [1, 2, 3, 3, 4] (keeps duplicate 3!)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">unioned</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">Union</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">      </span><span class="c1">// [1, 2, 3, 4]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">wrapped</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">Prepend</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">Append</span><span class="p">(</span><span class="mi">4</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// [0, 1, 2, 3, 4] — 'a' is unchanged!</span>
+
+<span class="c1">// 2) Zip (2-way selector, 2-way tuple, &amp; .NET 6+ 3-way tuple — stops at shortest!)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">names</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"Ali"</span><span class="p">,</span><span class="w"> </span><span class="s">"Mona"</span><span class="p">,</span><span class="w"> </span><span class="s">"Omar"</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">85</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="c1">// Shorter! Omar is skipped safely</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">report</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="n">Zip</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">$"{n}: {s}"</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// ["Ali: 90", "Mona: 85"]</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">grades</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">triple</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="p">.</span><span class="n">Zip</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="n">grades</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// [("Ali", 90, "A"), ("Mona", 85, "B")]</span>
+
+<span class="c1">// 3) SequenceEqual (Order-Sensitive vs Order-Insensitive via .Order())</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">};</span>
+
+<span class="kt">bool</span><span class="w"> </span><span class="n">sameOrder</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">SequenceEqual</span><span class="p">(</span><span class="n">y</span><span class="p">);</span><span class="w">                   </span><span class="c1">// true (works across array &amp; List!)</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">diffOrder</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">SequenceEqual</span><span class="p">(</span><span class="n">z</span><span class="p">);</span><span class="w">                   </span><span class="c1">// false!</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">ignoreOrder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Order</span><span class="p">().</span><span class="n">SequenceEqual</span><span class="p">(</span><span class="n">z</span><span class="p">.</span><span class="n">Order</span><span class="p">());</span><span class="w">   </span><span class="c1">// true (.NET 7+)</span>
+
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Wrapped={string.Join("</span><span class="p">,</span><span class="s">", wrapped)} | Zip={string.Join("</span><span class="p">,</span><span class="w"> </span><span class="s">", report)} | Same={sameOrder}, Diff={diffOrder}, IgnoreOrder={ignoreOrder}"</span><span class="p">);</span>
+</code></pre></div>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>مقارنة الأداء في <code>Append</code> / <code>Prepend</code> داخل حلقة (<bdi dir="ltr">Anti-Pattern</bdi>!):</strong>
+   إضافة عنصر واحد أو اثنين بـ <code>.Prepend(header).Append(footer)</code> ممتازة و <code>O(1)</code> في الذاكرة. لكن <strong>لا تستدعِ <code>seq = seq.Append(i)</code> داخل <code>for</code> <bdi dir="ltr">loop</bdi> من 10,000 دورة!</strong> لأنها تبني سلسلة متداخلة من 10,000 <bdi dir="ltr">Iterator Object</bdi> مما يبطّئ القراءة بشدة ويستهلك الذاكرة (استخدم <code>List&lt;T&gt;.Add()</code> داخل الـ <bdi dir="ltr">Loop</bdi>!).</li>
+<li><strong>استخدام <code>Zip</code> لمقارنة كل عنصر بالعنصر الذي يليه (<bdi dir="ltr">Adjacent Pairs Trick</bdi>!):</strong>
+   حيلة <bdi dir="ltr">Senior</bdi> عبقرية في <bdi dir="ltr">LINQ</bdi>! لحساب الفرق بين كل يوم واليوم السابق في مصفوفة أسعار <code>prices</code>:
+   <code>var dailyChanges = prices.Zip(prices.Skip(1), (prev, curr) =&gt; curr - prev);</code> — في سطر واحد نظيف بدون <code>for (int i = 1; i &lt; prices.Length; i++)</code>!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-complete-combining-operators-summary">5.1 Complete Combining Operators Summary</h3>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>التنفيذ</th>
+<th>يزيل التكرار؟</th>
+<th>يغيّر الأصل؟</th>
+<th>ملاحظة حرجة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Concat(b)</code></strong></td>
+<td>Deferred</td>
+<td><strong>لا</strong> (<code>UNION ALL</code>)</td>
+<td>لا</td>
+<td>أسرع من <code>Union</code> عندما لا تحتاج إزالة التكرار</td>
+</tr>
+<tr>
+<td><strong><code>Append(x)</code> / <code>Prepend(x)</code></strong></td>
+<td>Deferred</td>
+<td>لا</td>
+<td><strong>لا</strong> (عكس <code>List.Add</code>)</td>
+<td>لا تضعهما داخل <code>for</code> <bdi dir="ltr">loop</bdi> طويلة</td>
+</tr>
+<tr>
+<td><strong><code>Zip(b)</code></strong></td>
+<td>Deferred</td>
+<td>لا</td>
+<td>لا</td>
+<td>يتوقف عند <strong>الأقصر</strong> بلا <bdi dir="ltr">Exception (</bdi>يدعم 3 قوائم في .<bdi dir="ltr">NET 6+)</bdi></td>
+</tr>
+<tr>
+<td><strong><code>SequenceEqual(b)</code></strong></td>
+<td><strong>Immediate</strong></td>
+<td>—</td>
+<td>لا</td>
+<td>حساس للترتيب؛ تجاهل الترتيب بـ <code>.Order().SequenceEqual()</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> استخدم <code>Concat</code> للدمج السريع، <code>Append</code>/<code>Prepend</code> لإضافة رأس/ذيل على تسلسل بدون تعديله، <code>Zip</code> لمطابقة عنصر بعنصر بين قائمتين أو ثلاث، و <code>SequenceEqual</code> في الـ <bdi dir="ltr">Unit Tests</bdi> لمقارنة محتوى القوائم بدلاً من <code>==</code>!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong><code>Concat()</code>:</strong> مشغّل مؤجل يضم عناصر التسلسل الثاني بعد الأول مع الاحتفاظ بالتكرارات.</li>
+<li><strong><code>Append()</code> / <code>Prepend()</code>:</strong> مشغّلان مؤجلان يضيفان عنصراً في نهاية أو بداية التسلسل دون تعديل المصدر.</li>
+<li><strong><code>Zip()</code>:</strong> مشغّل مؤجل يزاوج عناصر تسلسلين أو ثلاثة حسب الموقع ويتوقف عند نهاية التسلسل الأقصر.</li>
+<li><strong><code>SequenceEqual()</code>:</strong> مشغّل فوري يتحقق من تطابق تسلسلين في الطول والعناصر والترتيب.</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في كتابة <strong>Unit Tests</strong> وتوليد تقارير <bdi dir="ltr">CSV</bdi> قابلة للبث (<bdi dir="ltr">Streaming)</bdi> بدون تحميل الملف كاملاً في الذاكرة بـ <bdi dir="ltr">ASP.NET Core:</bdi></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// 1) إضافة سطر Header في بداية ملف CSV بدون تعديل القائمة الأصلية</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">csvLines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">$"{r.Id},{r.Name}"</span><span class="p">).</span><span class="n">Prepend</span><span class="p">(</span><span class="s">"Id,Name"</span><span class="p">);</span>
+
+<span class="c1">// 2) التحقق من صحة النتيجة في Unit Test عبر SequenceEqual بدلاً من ==</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">testPassed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">actualIds</span><span class="p">.</span><span class="n">SequenceEqual</span><span class="p">(</span><span class="n">expectedIds</span><span class="p">);</span>
+</code></pre></div>
+<p>بهذا الشكل ندمج النظافة الوظيفية مع أداء <bdi dir="ltr">Streaming</bdi> مثالي في التقارير والاختبارات!</p>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-append-listadd"><bdi dir="ltr">Mistake 1:</bdi> تجاهل القيمة المرجعة من <code>Append()</code> ظنّاً أنها تعدّل القائمة مثل <code>List.Add()</code></h3>
+<p><strong>BAD (<code>list</code> لا تتغير إطلاقاً!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">};</span>
+<span class="n">list</span><span class="p">.</span><span class="n">Append</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span><span class="w"> </span><span class="c1">// Return value ignored — list is STILL { 1, 2 }!</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>خزّن النتيجة أو استخدم <code>list.Add(3)</code> لو أردت تعديل <code>List&lt;T&gt;</code> نفسها!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list</span><span class="p">.</span><span class="n">Append</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// { 1, 2, 3 }</span>
+</code></pre></div>
+<h3 id="mistake-2-array1-array2"><bdi dir="ltr">Mistake 2:</bdi> استخدام <code>array1 == array2</code> لمقارنة محتوى مصفوفتين</h3>
+<p><strong>BAD:</strong> <code>new[] { 1, 2 } == new[] { 1, 2 }</code> -&gt; يرجع <strong><code>false</code></strong> (Reference Equality!).<br/>
+<strong>GOOD:</strong> <code>array1.SequenceEqual(array2)</code> -&gt; يرجع <strong><code>true</code></strong>!</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>استخدم <code>SequenceEqual()</code></strong> لمقارنة محتوى القوائم بدقة (مع <code>.Order()</code> عند تجاهل الترتيب، ومع <code>StringComparer.OrdinalIgnoreCase</code> للنصوص).</li>
+<li><strong>استخدم <code>Concat()</code> بدلاً من <code>Union()</code></strong> عند دمج نتائج منفصلة لتوفير تكلفة الـ <code>HashSet</code> والـ <bdi dir="ltr">Deduplication.</bdi></li>
+<li><strong>استفد من <code>Zip(list.Skip(1))</code></strong> لحساب الفروقات المتجاورة بين العناصر المتتالية بأناقة ووضوح بدون حلقات فهرسية.</li>
+<li><strong>احذر من تكرار <code>Append</code>/<code>Prepend</code> داخل الحلقات الطويلة</strong> — استخدم <code>List&lt;T&gt;.Add()</code> بدلاً منها لمنع بناء سلسلة <bdi dir="ltr">Iterators</bdi> متداخلة.</li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>القاعدة الذهبية الكاملة لـ <bdi dir="ltr">Deferred vs Immediate</bdi> في <bdi dir="ltr">LINQ (Session 01 + Session 02</bdi> معاً!):</strong></li>
+<li>أي مشغّل يرجّع <strong><code>IEnumerable&lt;T&gt;</code></strong> أو <strong><code>IQueryable&lt;T&gt;</code></strong> أو <strong><code>IOrderedEnumerable&lt;T&gt;</code></strong> -&gt; <strong>Deferred Execution</strong> (مثل <code>Where</code>, <code>Select</code>, <code>OrderBy</code>, <code>Take</code>, <code>Skip</code>, <code>Chunk</code>, <code>Distinct</code>, <code>Union</code>, <code>GroupBy</code>, <code>Join</code>, <code>DefaultIfEmpty</code>, <code>Range</code>, <code>Cast</code>, <code>Concat</code>, <code>Zip</code>).</li>
+<li>أي مشغّل يرجّع <strong>قيمة مفردة (<code>T</code>, <code>int</code>, <code>bool</code>, <code>decimal</code>)</strong> أو <strong><bdi dir="ltr">Collection</bdi> مادية (<code>List</code>, <code>T[]</code>, <code>Dictionary</code>, <code>HashSet</code>, <code>ILookup</code>)</strong> -&gt; <strong>Immediate Execution</strong> (مثل <code>First</code>, <code>Single</code>, <code>Count</code>, <code>Sum</code>, <code>MaxBy</code>, <code>Any</code>, <code>All</code>, <code>ToList</code>, <code>ToDictionary</code>, <code>ToLookup</code>, <code>SequenceEqual</code>).</li>
+<li><strong>تذكر في <bdi dir="ltr">C# 12+ (Collection Expressions Spread Operator</bdi> <code>..</code>):</strong> لدمج مصفوفتين أو إضافة عنصر في البداية والنهاية بشكل مادي فوري في C# 12+: <code>int[] combined = [0, .. a, .. b, 5];</code> — نظيف وسريع جداً!</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-aappend4-listadd4-zip"><bdi dir="ltr">Q1 (Junior):</bdi> إيه الفرق بين <code>a.Append(4)</code> و <code>list.Add(4)</code>، وماذا يفعل <code>Zip()</code> إذا كان طول إحدى القائمتين أقصر؟</h3>
+<p><strong>Model Answer:</strong>
+<strong><code>list.Add(4)</code></strong> يعدّل القائمة <code>list</code> الأصلية في مكانها (<strong>In-Place Mutation</strong>). أما <strong><code>a.Append(4)</code></strong> فمشغّل <bdi dir="ltr">LINQ</bdi> مؤجل لا يمس <code>a</code> بل يرجّع تسلسلاً جديداً ينتهي بـ <code>4</code>. أما <strong><code>Zip()</code></strong> فيتوقف بأمان عند نهاية <strong>التسلسل الأقصر</strong> دون رمي أي <bdi dir="ltr">Exception</bdi>!
+- <strong>Follow-up:</strong> ماذا يرجع <code>new[] { 1, 2 }.Concat(new[] { 2, 3 }).Count()</code>؟ (الإجابة: <strong><code>4</code></strong> لأن <code>Concat</code> يبقي التكرار!).
+- <strong>Red Flag Answer:</strong> "<code>Zip</code> يرمي <code>IndexOutOfRangeException</code> لو الطولين مختلفين."</p>
+<h3 id="q2-mid-new-1-2-sequenceequalnew-2-1-false"><bdi dir="ltr">Q2 (Mid):</bdi> لماذا يرجع <code>new[] { 1, 2 }.SequenceEqual(new[] { 2, 1 })</code> قيمة <code>false</code>، وكيف تقارن قائمتين بتجاهل الترتيب؟</h3>
+<p><strong>Model Answer:</strong>
+لأن <strong><code>SequenceEqual()</code></strong> تتحقق من تطابق <strong>نفس العناصر وبنفس الترتيب بالضبط</strong>. لمقارنة قائمتين بنفس العناصر مع تجاهل الترتيب نرتبهما أولاً: <strong><code>a.Order().SequenceEqual(b.Order())</code></strong> (.<bdi dir="ltr">NET 7+)</bdi> — أو إذا كنا نتجاهل التكرار أيضاً نستخدم <code>HashSet&lt;T&gt;.SetEquals()</code>!
+- <strong>Follow-up:</strong> هل تعمل <code>SequenceEqual</code> بين <code>int[]</code> و <code>List&lt;int&gt;</code>؟ (الإجابة: نعم! لأنها تعمل على <code>IEnumerable&lt;T&gt;</code>).
+- <strong>Red Flag Answer:</strong> "<code>SequenceEqual</code> بتقارن العناصر بغض النظر عن الترتيب."</p>
+<h3 id="q3-senior-pricei-pricei-1-zip-seq-seqappendi-for-loop-50000"><bdi dir="ltr">Q3 (Senior):</bdi> كيف تحسب التغير اليومي (<code>price[i] - price[i - 1]</code>) لمصفوفة أسعار باستخدام <code>Zip</code> في سطر واحد، وماذا يحدث لو استدعيت <code>seq = seq.Append(i)</code> داخل <code>for</code> <bdi dir="ltr">loop</bdi> من 50,000 عنصر؟</h3>
+<p><strong>Model Answer:</strong>
+1. باستخدام حيلة <code>Zip</code> مع <code>Skip(1)</code>: <strong><code>prices.Zip(prices.Skip(1), (prev, curr) =&gt; curr - prev)</code></strong> — نظيفة ومؤجلة (<code>Deferred Streaming</code>)!
+2. استدعاء <code>seq = seq.Append(i)</code> داخل حلقة من 50,000 دورة ينشئ سلسلة متداخلة من 50,000 كائن <code>AppendPrependIterator</code>، مما يسبب بطئاً شديداً وخطر <code>StackOverflow</code> أو تخصيصات ذاكرة ضخمة؛ الصحيح داخل الحلقات هو <code>List&lt;T&gt;.Add(i)</code>!
+- <strong>Follow-up:</strong> ما القاعدة السريعة التي تميز بها فوراً هل أي <bdi dir="ltr">LINQ Operator</bdi> هو <bdi dir="ltr">Deferred</bdi> أم <bdi dir="ltr">Immediate</bdi>؟ (الإجابة: يرجع <code>IEnumerable</code>/<code>IQueryable</code> -&gt; <bdi dir="ltr">Deferred</bdi>؛ يرجع قيمة مفردة أو <bdi dir="ltr">Collection</bdi> مادية مثل <code>List</code>/<code>Dictionary</code>/<code>ILookup</code> -&gt; Immediate!).
+- <strong>Red Flag Answer:</strong> "<code>Append</code> داخل <code>for</code> <bdi dir="ltr">loop</bdi> أسرع من <code>List.Add</code>."</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>التنفيذ</th>
+<th>النتيجة السريعة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a.Concat(b)</code></td>
+<td>Deferred</td>
+<td>دمج مع إبقاء التكرار (<code>UNION ALL</code>)</td>
+</tr>
+<tr>
+<td><code>a.Prepend(x)</code> / <code>a.Append(y)</code></td>
+<td>Deferred</td>
+<td>إضافة في البداية/النهاية بدون تعديل الأصل</td>
+</tr>
+<tr>
+<td><code>a.Zip(b, (x, y) =&gt; $"{x}:{y}")</code></td>
+<td>Deferred</td>
+<td>تزاوج عنصر بعنصر؛ يتوقف عند الأقصر (يدعم 3 في .<bdi dir="ltr">NET 6+)</bdi></td>
+</tr>
+<tr>
+<td><code>a.SequenceEqual(b)</code></td>
+<td><strong>Immediate</strong></td>
+<td>نفس العناصر <strong>بنفس الترتيب</strong> (<code>a.Order().SequenceEqual(b.Order())</code> لتجاهل الترتيب)</td>
+</tr>
+<tr>
+<td><strong>القاعدة الجامعة (<bdi dir="ltr">Session 01+02)</bdi></strong></td>
+<td><code>IEnumerable</code> = Deferred</td>
+<td>قيمة مفردة أو <code>List</code>/<code>Dictionary</code>/<code>ILookup</code>/<code>bool</code> = Immediate</td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

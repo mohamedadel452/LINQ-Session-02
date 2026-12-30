@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 04: Partitioning Operators (`Take`, `Skip`, `TakeWhile`, `SkipWhile`, Pagination &amp; `Chunk`)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-element-operators.html">Unit 01</a><a href="02-aggregation-operators.html">Unit 02</a><a href="03-quantifiers.html">Unit 03</a><a href="04-partitioning-operators.html">Unit 04</a><a href="05-set-operators.html">Unit 05</a><a href="06-grouping-and-joining.html">Unit 06</a><a href="07-generation-and-conversion.html">Unit 07</a><a href="08-combining-operators.html">Unit 08</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-04-partitioning-operators-take-skip-takewhile-skipwhile-pagination-chunk">Unit 04: Partitioning Operators (<code>Take</code>, <code>Skip</code>, <code>TakeWhile</code>, <code>SkipWhile</code>, Pagination &amp; <code>Chunk</code>)</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Session 02 — Section 04 (Partitioning: <code>Take</code>, <code>Skip</code>, <code>TakeLast</code>, <code>SkipLast</code>, <code>Take(range)</code>, <code>TakeWhile</code>, <code>SkipWhile</code>, Pagination, <code>Chunk</code>, &amp; Quick Checks Q1–Q4)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 6/8/9/10 (<code>System.Linq</code>)</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Section 04 — Partitioning</strong> مشغلات تقسيم التسلسل وأخذ جزء منه — وجميعها <strong><bdi dir="ltr">Deferred Execution (</bdi>تنفيذ مؤجل)</strong>:</p>
+<ul>
+<li><strong><code>Take()</code> &amp; <code>Skip()</code> (وإضافات .<bdi dir="ltr">NET</bdi> الحديثة):</strong></li>
+<li><code>Take(3)</code>: يأخذ أول 3 عناصر؛ <code>Skip(3)</code>: يتجاوز أول 3 عناصر ويرجّع الباقي.</li>
+<li><code>TakeLast(2)</code> / <code>SkipLast(2)</code>: يأخذ أو يتجاوز آخر عنصرين.</li>
+<li><strong>ميزة .<bdi dir="ltr">NET 6+ (</bdi><code>Range</code>):</strong> <code>nums.Take(2..4)</code> تأخذ العناصر من الفهرس <code>2</code> حتى <code>3</code> (الشريحة الوسطى مباشرة!).</li>
+<li><strong>أمان تام (بدون <bdi dir="ltr">Exceptions</bdi>!):</strong> <code>Take(100)</code> على قائمة فيها 5 عناصر يرجع الـ 5 عناصر فقط؛ و <code>Skip(100)</code> يرجع تسلسلاً فارغاً بدون أي <bdi dir="ltr">Exception</bdi>!</li>
+<li><strong><code>TakeWhile()</code> &amp; <code>SkipWhile()</code> (التوقف عند أول فشل!):</strong></li>
+<li>يختلفان جذرياً عن <code>Where()</code>! في <code>{ 2, 4, 6, 7, 8, 10 }</code>:<ul>
+<li><code>TakeWhile(n =&gt; n % 2 == 0)</code> -&gt; يأخذ <strong><code>2, 4, 6</code></strong> ويتوقف تماماً عند <code>7</code> (<strong><code>8</code> و <code>10</code> لا يُفحصان أبداً!</strong>).</li>
+<li><code>SkipWhile(n =&gt; n % 2 == 0)</code> -&gt; يتجاوز <code>2, 4, 6</code>، وبمجرد فشل <code>7</code> يرجّع <strong><code>7, 8, 10</code></strong> (كل ما تبقى!).</li>
+<li>بينما <code>Where(n =&gt; n % 2 == 0)</code> تفحص القائمة كلها وترجع <strong><code>2, 4, 6, 8, 10</code></strong>!</li>
+</ul>
+</li>
+<li><strong><bdi dir="ltr">Pagination</bdi> باستخدام <code>Skip</code> + <code>Take</code>:</strong></li>
+<li>المعادلة القياسية (للصفحات التي تبدأ من <code>1</code>):
+    <code>products.OrderBy(p =&gt; p.Name).Skip((page - 1) * pageSize).Take(pageSize)</code>!</li>
+<li><strong><code>Chunk(size)</code> (.NET 6+):</strong></li>
+<li>تقسّم التسلسل إلى دفعات (<bdi dir="ltr">Batches)</bdi> من مصفوفات <code>T[]</code> بحجم ثابت (الدفعة الأخيرة قد تكون أصغر، مثلاً <code>1..7</code> بـ <code>Chunk(3)</code> -&gt; <code>[1,2,3]</code>, <code>[4,5,6]</code>, <code>[7]</code>). مثالية لإرسال البيانات على دفعات لـ <bdi dir="ltr">APIs</bdi> أو <bdi dir="ltr">SQL Bulk Insert</bdi>!</li>
+<li><strong>Quick Checks (Q1–Q4):</strong> <code>{1,2,3,4,5}.Skip(1).Take(2)</code> = <code>2, 3</code>؛ <code>{1,3,4,5,7}.TakeWhile(odd)</code> = <code>1, 3</code>؛ صفحة 2 بحجم 5 = <code>Skip(5).Take(5)</code>؛ <code>{1,2,3}.Take(10).Count()</code> = <code>3</code> (بدون <bdi dir="ltr">Exception</bdi>!).</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Corrections</bdi> &amp; <bdi dir="ltr">Senior EF Core Insights (</bdi>نقاط حاسمة في الإنتاج!):</strong>
+1. <strong>ترتيب <code>Skip</code> و <code>Take</code> حرج جداً:</strong> <code>items.Take(5).Skip(5)</code> يرجع <strong>قائمة فارغة دائماً</strong> (أخذ أول 5 ثم تخطاهم كلهم!)؛ الترتيب الصحيح للـ <bdi dir="ltr">Pagination</bdi> هو دائماً <strong><code>OrderBy -&gt; Skip -&gt; Take</code></strong>!
+2. <strong>مشكلة <bdi dir="ltr">Deep Offset Pagination (</bdi><code>Skip(1_000_000).Take(20)</code>) في <bdi dir="ltr">SQL Server:</bdi></strong> في <bdi dir="ltr">SQL Server</bdi>، <code>OFFSET 1000000 FETCH NEXT 20</code> يقرأ ويرمي مليون صف في كل طلب! في الصفحات العميقة بـ <bdi dir="ltr">EF Core</bdi> نستخدم <strong>Keyset (Seek) Pagination</strong>: <code>Where(p =&gt; p.Id &gt; lastSeenId).OrderBy(p =&gt; p.Id).Take(20)</code> (<code>Index Seek O(log N)</code>!).
+3. <strong><code>TakeWhile</code> / <code>SkipWhile</code> و <code>Chunk</code> لا تُترجم إلى <bdi dir="ltr">SQL</bdi> في <bdi dir="ltr">EF Core</bdi>!</strong> هي خاصة بـ <strong>LINQ to Objects</strong> في الذاكرة فقط.</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<ul>
+<li><strong><code>Take(3)</code> / <code>Skip(3)</code>:</strong> زي <strong>كتاب من 6 فصول</strong>؛ <code>Take(3)</code> تقرأ أول 3 فصول وتقفل الكتاب؛ <code>Skip(3)</code> تعدّي أول 3 فصول وتبدأ من الرابع.</li>
+<li><strong><code>TakeWhile</code> vs <code>Where</code>:</strong></li>
+<li><strong><code>TakeWhile(طماطم سليمة)</code>:</strong> بتاخد طماطم من الصندوق واحدة ورا التانية، <strong>أول ما تلاقي طماطماية واحدة بايظة بتقفل الصندوق وتمشي</strong> حتى لو اللي بعدها سليم!</li>
+<li><strong><code>Where(طماطم سليمة)</code>:</strong> بتفحص الصندوق كله لآخر واحدة وتنقي كل السليم!</li>
+<li><strong><code>Chunk(3)</code>:</strong> عندك 7 صناديق والعربية بتشيل 3 بس في النقلة الواحدة -&gt; <code>Chunk(3)</code> بتقسملك الشحنة أوتوماتيك على 3 نقلات (<code>3</code>, <code>3</code>, <code>1</code>)!</li>
+</ul>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-complete-runnable-c-examples-verified-on-net-100">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">nums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="p">};</span>
+
+<span class="c1">// 1) Take, Skip, TakeLast, SkipLast, &amp; Range (.NET 6+)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">first3</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">Take</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">       </span><span class="c1">// [10, 20, 30]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">rest</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">Skip</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">       </span><span class="c1">// [40, 50, 60]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">last2</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">TakeLast</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">   </span><span class="c1">// [50, 60]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">middle</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">Take</span><span class="p">(</span><span class="mi">2</span><span class="p">.</span><span class="mf">.4</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">    </span><span class="c1">// [30, 40] (.NET 6+ Range!)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">safeBig</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">Take</span><span class="p">(</span><span class="mi">100</span><span class="p">).</span><span class="n">Count</span><span class="p">();</span><span class="w">      </span><span class="c1">// 6 (no exception!)</span>
+
+<span class="c1">// 2) TakeWhile vs SkipWhile vs Where</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">mixed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">tw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mixed</span><span class="p">.</span><span class="n">TakeWhile</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// [2, 4, 6] (stops at 7!)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">sw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mixed</span><span class="p">.</span><span class="n">SkipWhile</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// [7, 8, 10]</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">wh</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mixed</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w">     </span><span class="c1">// [2, 4, 6, 8, 10]</span>
+
+<span class="c1">// 3) Pagination formula (1-based page)</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">page</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">pageSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">page2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">Order</span><span class="p">().</span><span class="n">Skip</span><span class="p">((</span><span class="n">page</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">pageSize</span><span class="p">).</span><span class="n">Take</span><span class="p">(</span><span class="n">pageSize</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// [30, 40]</span>
+
+<span class="c1">// 4) Chunk(3) (.NET 6+) — batching for Bulk APIs / SQL Bulk Insert</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">batches</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Enumerable</span><span class="p">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">).</span><span class="n">Chunk</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="n">Select</span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span><span class="s">","</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)).</span><span class="n">ToList</span><span class="p">();</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"TW={string.Join("</span><span class="p">,</span><span class="s">", tw)} | Page2={string.Join("</span><span class="p">,</span><span class="s">", page2)} | Batches={string.Join("</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s">", batches)}"</span><span class="p">);</span>
+</code></pre></div>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>استخدام <code>Chunk()</code> لمنع حدود <bdi dir="ltr">Parameters</bdi> في <bdi dir="ltr">SQL Server (</bdi><code>2,100</code> Parameters Max!):</strong>
+   في <bdi dir="ltr">SQL Server</bdi>، أقصى عدد للمعاملات في استعلام واحد هو <code>2,100</code>! إذا كان لديك <code>10,000</code> رقم <bdi dir="ltr">ID</bdi> وتريد إرسالهم إلى <code>Where(p =&gt; batch.Contains(p.Id))</code> أو <bdi dir="ltr">API</bdi> خارجي يقبل 500 عنصر كحد أقصى في الطلب، فـ <strong><code>foreach (var batch in ids.Chunk(500))</code></strong> تحل المشكلة بسطر واحد نظيف بدون كتابة حلقات <code>for</code> وحساب حدود المصفوفة يدوياً!</li>
+<li><strong>استهلاك الذاكرة لـ <code>TakeLast(k)</code> و <code>SkipLast(k)</code>:</strong>
+   على <code>IEnumerable&lt;T&gt;</code> عام، تحتفظ <code>TakeLast(k)</code> و <code>SkipLast(k)</code> داخلياً بطابور دائري (<strong>Queue / Ring Buffer</strong>) بحجم <code>k</code> فقط (<code>O(k)</code> ذاكرة!) وليس <code>O(N)</code> — تصميم ذكي جداً في .<bdi dir="ltr">NET</bdi>!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-takewhile-vs-skipwhile-vs-where">5.1 <code>TakeWhile</code> vs <code>SkipWhile</code> vs <code>Where</code></h3>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>هل يفحص التسلسل بالكامل؟</th>
+<th>متى يتوقف عن الفحص؟</th>
+<th>الترتيب مهم؟</th>
+<th>يترجم لـ <bdi dir="ltr">SQL</bdi> في <bdi dir="ltr">EF Core</bdi>؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Where(pred)</code></strong></td>
+<td><strong>نعم (كل العناصر)</strong></td>
+<td>عند نهاية التسلسل</td>
+<td>لا</td>
+<td><strong>نعم (<code>WHERE</code>)</strong></td>
+</tr>
+<tr>
+<td><strong><code>TakeWhile(pred)</code></strong></td>
+<td><strong>لا</strong></td>
+<td>عند <strong>أول عنصر يفشل</strong></td>
+<td><strong>نعم جداً!</strong></td>
+<td><strong>لا</strong> (<bdi dir="ltr">In-Memory</bdi> فقط)</td>
+</tr>
+<tr>
+<td><strong><code>SkipWhile(pred)</code></strong></td>
+<td><strong>لا</strong> (بعد أول فشل يرجع الباقي مباشرة)</td>
+<td>عند <strong>أول عنصر يفشل</strong></td>
+<td><strong>نعم جداً!</strong></td>
+<td><strong>لا</strong> (<bdi dir="ltr">In-Memory</bdi> فقط)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> استخدم <code>Where</code> للتصفية العامة؛ استخدم <code>TakeWhile</code>/<code>SkipWhile</code> فقط على بيانات <strong>مرتّبة</strong> أو ملفات <bdi dir="ltr">Log</bdi> حيث تريد التوقف بمجرد انتهاء مقطع معين (مثل قراءة <bdi dir="ltr">Headers</bdi> حتى أول سطر فارغ!)؛ واستخدم <code>OrderBy().ThenBy(Id).Skip().Take()</code> للـ <bdi dir="ltr">Pagination</bdi> السطحي و <bdi dir="ltr">Keyset Pagination</bdi> للعميق!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong>Partitioning Operator:</strong> مشغّل مؤجل يقسّم التسلسل إلى جزأين ويعيد أحدهما دون إعادة ترتيب العناصر.</li>
+<li><strong>Offset Pagination (<code>Skip</code> + <code>Take</code>):</strong> تقسيم النتائج إلى صفحات بتخطي <code>(page - 1) * pageSize</code> صفاً.</li>
+<li><strong>Keyset (Seek) Pagination:</strong> الترقيم العميق عالي الأداء باستخدام <code>Where(x =&gt; x.Id &gt; lastId).Take(size)</code> بدلاً من <code>Skip</code> الضخم.</li>
+<li><strong><code>Chunk(int size)</code> (.NET 6+):</strong> تقسيم تسلسل إلى دفعات متتالية من مصفوفات <code>T[]</code> بأقصى حجم <code>size</code>.</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في معالجة إرسال 25,000 إيميل أو استدعاء <bdi dir="ltr">Elasticsearch Bulk API</bdi> أو تحديث <bdi dir="ltr">SQL Server</bdi> على دفعات بـ <bdi dir="ltr">ASP.NET Core</bdi> لتفادي استهلاك الذاكرة وحدود الشبكة:</p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// إرسال 25,000 منتج على دفعات من 500 منتج باستخدام Chunk(500) (.NET 6+)</span>
+<span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="n">Product</span><span class="p">[]</span><span class="w"> </span><span class="n">batch</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">allProducts</span><span class="p">.</span><span class="n">Chunk</span><span class="p">(</span><span class="mi">500</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="n">elasticClient</span><span class="p">.</span><span class="n">BulkIndexAsync</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>بهذه الطريقة تظل الذاكرة ثابتة ومستقرة ويتم احترام حدود حجم الـ <bdi dir="ltr">HTTP Request</bdi> والـ <code>2,100</code> <bdi dir="ltr">SQL Parameters</bdi> بسطرين نظيفين!</p>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-skip-take-orderby-pagination"><bdi dir="ltr">Mistake 1:</bdi> عكس ترتيب <code>Skip</code> و <code>Take</code> أو نسيان <code>OrderBy</code> قبل <bdi dir="ltr">Pagination</bdi></h3>
+<p><strong>BAD (<code>Take(5).Skip(5)</code> يرجّع 0 عناصر دائماً!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">page2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">products</span><span class="p">.</span><span class="n">Take</span><span class="p">(</span><span class="mi">5</span><span class="p">).</span><span class="n">Skip</span><span class="p">(</span><span class="mi">5</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span><span class="w"> </span><span class="c1">// Empty!</span>
+</code></pre></div>
+<p><strong>GOOD (<code>OrderBy</code> + Tie-Breaker -&gt; <code>Skip</code> -&gt; <code>Take</code>!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">page2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">products</span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Name</span><span class="p">).</span><span class="n">ThenBy</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">Id</span><span class="p">).</span><span class="n">Skip</span><span class="p">(</span><span class="mi">5</span><span class="p">).</span><span class="n">Take</span><span class="p">(</span><span class="mi">5</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span>
+</code></pre></div>
+<h3 id="mistake-2-takewhile-where"><bdi dir="ltr">Mistake 2:</bdi> استخدام <code>TakeWhile</code> على قائمة غير مرتّبة ظناً أنها مثل <code>Where</code></h3>
+<p><strong>BAD:</strong> <code>new[] { 2, 7, 4, 6 }.TakeWhile(n =&gt; n % 2 == 0)</code> -&gt; يرجّع <strong><code>[2]</code> فقط</strong> ويفوّت <code>4</code> و <code>6</code>!<br/>
+<strong>GOOD:</strong> استخدم <code>Where()</code> لو أردت كل العناصر المطابقة بغض النظر عن موقعها.</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>ضع دائماً <code>OrderBy(x =&gt; x.Name).ThenBy(x =&gt; x.Id)</code> قبل <code>Skip().Take()</code></strong> لضمان نتائج ثابتة في <bdi dir="ltr">SQL Server.</bdi></li>
+<li><strong>استخدم <code>Chunk(batchSize)</code> (.NET 6+)</strong> لكل عمليات الـ <bdi dir="ltr">Batching (Bulk APIs</bdi>، <bdi dir="ltr">SQL Parameters</bdi>، <bdi dir="ltr">Email Queues).</bdi></li>
+<li><strong>لا تخف من <code>Take(100)</code> على قائمة أصغر</strong> — فهي آمنة ولا ترمي <code>ArgumentOutOfRangeException</code>.</li>
+<li><strong>للصفحات العميقة جداً (أكثر من 10,000 صف)، استبدل <code>Skip/Take</code> بـ <bdi dir="ltr">Keyset Pagination</bdi></strong>.</li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>فخ تقييم <code>Count()</code> و <code>Skip/Take</code> معاً في <bdi dir="ltr">API Pagination:</bdi></strong>
+  عند بناء <bdi dir="ltr">Paged API (</bdi><code>Items</code> + <code>TotalCount</code>) في <bdi dir="ltr">EF Core</bdi>، نفّذ <strong><code>TotalCount = await filteredQuery.CountAsync(ct)</code></strong> على الاستعلام <strong>المفلتر قبل <code>OrderBy/Skip/Take</code></strong>، ثم نفّذ <code>Items = await filteredQuery.OrderBy(x =&gt; x.Id).Skip(skip).Take(size).ToListAsync(ct)</code>. لا تضع <code>OrderBy</code> قبل <code>CountAsync()</code> أبداً!</li>
+<li><strong>استخدام <code>Take(Range)</code> (.<bdi dir="ltr">NET 6+)</bdi> مع الفهارس من النهاية:</strong> <code>items.Take(^5..^2)</code> تأخذ شريحة من النهاية بأناقة شديدة وبـ <code>O(k)</code> ذاكرة!</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-takewhilen-n-2-0-wheren-n-2-0-2-4-7-8-10"><bdi dir="ltr">Q1 (Junior):</bdi> إيه الفرق بين <code>TakeWhile(n =&gt; n % 2 == 0)</code> و <code>Where(n =&gt; n % 2 == 0)</code> على المصفوفة <code>{ 2, 4, 7, 8, 10 }</code>؟</h3>
+<p><strong>Model Answer:</strong>
+<strong><code>TakeWhile</code></strong> يأخذ العناصر طالما الشرط صحيح ويتوقف <strong>فوراً عند أول عنصر يفشل</strong> (<code>7</code>)، فيرجّع <strong><code>{ 2, 4 }</code></strong> ولا يفحص <code>8</code> و <code>10</code> أبداً. أما <strong><code>Where</code></strong> فتفحص القائمة كلها وترجّع كل الأرقام الزوجية <strong><code>{ 2, 4, 8, 10 }</code></strong>.
+- <strong>Follow-up:</strong> ماذا يحدث عند تنفيذ <code>new[] { 1, 2, 3 }.Take(10)</code>؟ (الإجابة: يرجّع <code>{ 1, 2, 3 }</code> بأمان بدون أي <bdi dir="ltr">Exception</bdi>!).
+- <strong>Red Flag Answer:</strong> "<code>Take(10)</code> يرمي <code>IndexOutOfRangeException</code>."</p>
+<h3 id="q2-mid-pagination-page-1-pagesize-skip-take"><bdi dir="ltr">Q2 (Mid):</bdi> اكتب معادلة الـ <bdi dir="ltr">Pagination</bdi> الصحيحة لصفحة رقم <code>page</code> (تبدأ من <code>1</code>) بحجم <code>pageSize</code>، واشرح ماذا يحدث لو عكست <code>Skip</code> و <code>Take</code>؟</h3>
+<p><strong>Model Answer:</strong>
+المعادلة الصحيحة هي: <code>query.OrderBy(x =&gt; x.Name).ThenBy(x =&gt; x.Id).Skip((page - 1) * pageSize).Take(pageSize)</code>. ولو عكستها إلى <code>Take(pageSize).Skip((page - 1) * pageSize)</code>، ففي الصفحة 2 ستأخذ أول 10 عناصر فقط ثم تتخطى أول 10 عناصر فتُرجع <strong>قائمة فارغة دائماً</strong>!
+- <strong>Follow-up:</strong> ما فائدة <strong><code>Chunk(n)</code></strong> المضافة في .<bdi dir="ltr">NET 6+</bdi>؟ (الإجابة: تقسّم التسلسل إلى دفعات <code>T[]</code> بحجم <code>n</code> لمعالجة <bdi dir="ltr">Bulk Inserts / API Batches</bdi> بسهولة ونظافة).
+- <strong>Red Flag Answer:</strong> "نستخدم <code>Skip(page * pageSize)</code> للصفحة الأولى." (يضيع الصفحة الأولى!).</p>
+<h3 id="q3-senior-skip500_000take20-sql-server"><bdi dir="ltr">Q3 (Senior):</bdi> لماذا يصبح <code>Skip(500_000).Take(20)</code> بطيئاً جداً في <bdi dir="ltr">SQL Server</bdi>، وما البديل الهندسي الذي تطبقه؟</h3>
+<p><strong>Model Answer:</strong>
+لأن <bdi dir="ltr">SQL Server</bdi> يترجم <code>Skip(500_000).Take(20)</code> إلى <code>OFFSET 500000 ROWS FETCH NEXT 20 ROWS ONLY</code>، مما يجبر المحرك على قراءة وفرز 500,020 صفاً ثم رمي أول 500,000 صف مع كل طلب! البديل الهندسي هو <strong>Keyset (Seek) Pagination</strong>: نمرر <code>lastSeenId</code> من الصفحة السابقة ونكتب <code>query.Where(x =&gt; x.Id &gt; lastSeenId).OrderBy(x =&gt; x.Id).Take(20)</code> فيستخدم <bdi dir="ltr">SQL Server</bdi> <strong><code>Clustered Index Seek</code></strong> ويقرأ 20 صفاً فقط في <code>&lt; 2 ms</code> مهما كان عمق الصفحة!
+- <strong>Follow-up:</strong> هل تعمل <code>TakeWhile</code> و <code>Chunk</code> داخل <bdi dir="ltr">EF Core</bdi> <code>IQueryable</code>؟ (الإجابة: لا؛ كلاهما <bdi dir="ltr">LINQ to Objects</bdi> في الذاكرة فقط).
+- <strong>Red Flag Answer:</strong> "نعمل <code>.ToList()</code> لكل الجدول وبعدين <code>Skip/Take</code> في الذاكرة عشان أسرع."</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>السلوك المختصر</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Take(n)</code> / <code>Skip(n)</code> / <code>Take(2..4)</code></td>
+<td><bdi dir="ltr">Deferred</bdi> · آمنة بدون <bdi dir="ltr">Exceptions</bdi> عند تجاوز الطول</td>
+</tr>
+<tr>
+<td><code>TakeLast(n)</code> / <code>SkipLast(n)</code></td>
+<td><bdi dir="ltr">Deferred</bdi> · تستهلك <code>O(n)</code> <bdi dir="ltr">Ring Buffer</bdi> فقط</td>
+</tr>
+<tr>
+<td><code>TakeWhile(p)</code> / <code>SkipWhile(p)</code></td>
+<td>Deferred · <strong>تتوقف عند أول فشل</strong> (<bdi dir="ltr">In-Memory</bdi> فقط)</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td><code>OrderBy(x =&gt; x.Key).ThenBy(x =&gt; x.Id).Skip((page - 1) * size).Take(size)</code></td>
+</tr>
+<tr>
+<td><strong><code>Chunk(size)</code> (.NET 6+)</strong></td>
+<td>تقسّم التسلسل إلى دفعات <code>IEnumerable&lt;T[]&gt;</code> للـ <bdi dir="ltr">Batching</bdi></td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

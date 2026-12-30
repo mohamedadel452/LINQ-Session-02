@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINQ — Session 02: Practice Arena (All 8 Deck Exercises Verified on .NET 10.0 + Mock Interview)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-element-operators.html">Unit 01</a><a href="02-aggregation-operators.html">Unit 02</a><a href="03-quantifiers.html">Unit 03</a><a href="04-partitioning-operators.html">Unit 04</a><a href="05-set-operators.html">Unit 05</a><a href="06-grouping-and-joining.html">Unit 06</a><a href="07-generation-and-conversion.html">Unit 07</a><a href="08-combining-operators.html">Unit 08</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    
+    <h1 id="linq-session-02-practice-arena-all-8-deck-exercises-verified-on-net-100-mock-interview">LINQ — Session 02: Practice Arena (All 8 Deck Exercises Verified on .NET 10.0 + Mock Interview)</h1>
+<blockquote>
+<p><strong>تغطية كاملة للوحدات الثماني (<bdi dir="ltr">Units 01</bdi>–08) + جميع التمارين الـ 8 من <bdi dir="ltr">Section 10</bdi></strong> — جميع التمارين تم تشغيلها والتحقق من مخرجاتها فعلياً على <strong>.NET 10.0.401</strong>!</p>
+</blockquote>
+<hr/>
+<h2 id="part-1-all-8-slide-exercises-section-10-predict-the-output">Part 1: All 8 Slide Exercises (Section 10 — Predict the Output!)</h2>
+<h3 id="exercise-1-deferred-query-immediate-firstordefault-vs-re-execution">Exercise #1 (Deferred Query + Immediate <code>FirstOrDefault</code> vs Re-execution)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">nums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">FirstOrDefault</span><span class="p">();</span>
+<span class="n">nums</span><span class="p">.</span><span class="n">Insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">first</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">q</span><span class="p">.</span><span class="n">First</span><span class="p">());</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `10` ثم `20`**
+- `<bdi dir="ltr">q.FirstOrDefault()</bdi>` ينفذ فورياً ويخزن `10`. بعد `<bdi dir="ltr">nums.Insert(0</bdi>, 20)` تصبح القائمة `{ 20, 5, 10, 15 }`، وبما أن `<bdi dir="ltr">q</bdi>` مؤجلة التنفيذ (**<bdi dir="ltr">Deferred</bdi>**)، فإن `<bdi dir="ltr">q.First()</bdi>` يعيد تشغيل الاستعلام فيرجّع `20`!
+</details>
+<h3 id="exercise-2-groupby-insertion-order-not-sorted">Exercise #2 (<code>GroupBy</code> Insertion Order — Not Sorted!)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">words</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"one"</span><span class="p">,</span><span class="w"> </span><span class="s">"two"</span><span class="p">,</span><span class="w"> </span><span class="s">"three"</span><span class="p">,</span><span class="w"> </span><span class="s">"four"</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">GroupBy</span><span class="p">(</span><span class="n">w</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">Length</span><span class="p">)</span>
+<span class="w">             </span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">g</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">$"{g.Key}:{g.Count()}"</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">));</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `3:2 5:1 4:1`**
+- أطوال الكلمات هي `3, 3, 5, 4`. الـ `<bdi dir="ltr">GroupBy</bdi>` يحافظ على **ترتيب أول ظهور لكل مفتاح** ولا يفرز المفاتيح تلقائياً!
+</details>
+<h3 id="exercise-3-empty-sequence-behavior-across-any-all-sum-max">Exercise #3 (Empty Sequence Behavior Across <code>Any</code>, <code>All</code>, <code>Sum</code>, <code>Max</code>)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">empty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">empty</span><span class="p">.</span><span class="n">Any</span><span class="p">());</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">empty</span><span class="p">.</span><span class="n">All</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">empty</span><span class="p">.</span><span class="n">Sum</span><span class="p">());</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">empty</span><span class="p">.</span><span class="n">Max</span><span class="p">());</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `<bdi dir="ltr">False</bdi>` · `<bdi dir="ltr">True</bdi>` · `0` · `<bdi dir="ltr">InvalidOperationException</bdi>`!**
+- `<bdi dir="ltr">Any()</bdi>` -&gt; `<bdi dir="ltr">False</bdi>`؛ `<bdi dir="ltr">All()</bdi>` -&gt; **`<bdi dir="ltr">True</bdi>`** (<bdi dir="ltr">Vacuous Truth</bdi>!)؛ `<bdi dir="ltr">Sum()</bdi>` -&gt; `0`؛ أما `<bdi dir="ltr">Max()</bdi>` على قائمة `<bdi dir="ltr">int</bdi>` فارغة فيرمي **`<bdi dir="ltr">InvalidOperationException</bdi>`**!
+</details>
+<h3 id="exercise-4-symmetric-difference-except-concat">Exercise #4 (Symmetric Difference: <code>Except</code> + <code>Concat</code>)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">Except</span><span class="p">(</span><span class="n">b</span><span class="p">).</span><span class="n">Concat</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">Except</span><span class="p">(</span><span class="n">a</span><span class="p">));</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span><span class="s">", "</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">));</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `1, 2, 5`**
+- `<bdi dir="ltr">a.Except(b)</bdi>` = `{1, 2}`، و `<bdi dir="ltr">b.Except(a)</bdi>` = `{5}`، و `<bdi dir="ltr">Concat</bdi>` يضمهما معاً -&gt; `{1, 2, 5}` (العناصر الموجودة في إحدى القائمتين فقط!).
+</details>
+<h3 id="exercise-5-chaining-skip-take-where-sum">Exercise #5 (Chaining <code>Skip</code> + <code>Take</code> + <code>Where</code> + <code>Sum</code>)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">nums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">Skip</span><span class="p">(</span><span class="mi">2</span><span class="p">).</span><span class="n">Take</span><span class="p">(</span><span class="mi">4</span><span class="p">).</span><span class="n">Where</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">Sum</span><span class="p">();</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">r</span><span class="p">);</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `10`**
+- `<bdi dir="ltr">Skip(2)</bdi>` -&gt; `{3,4,5,6,7,8}` -&gt; `<bdi dir="ltr">Take(4)</bdi>` -&gt; `{3,4,5,6}` -&gt; الأعداد الزوجية `{4, 6}` -&gt; `<bdi dir="ltr">Sum()</bdi>` = **`10`**!
+</details>
+<h3 id="exercise-6-the-singleordefault-2-matches-trap">Exercise #6 (The <code>SingleOrDefault</code> 2+ Matches Trap!)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">ids</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ids</span><span class="p">.</span><span class="n">SingleOrDefault</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Runtime Error:</bdi> `<bdi dir="ltr">InvalidOperationException: Sequence contains more than one matching element</bdi>`!**
+- `<bdi dir="ltr">SingleOrDefault</bdi>` يحميك من حالة `0` تطابق فقط؛ وجود عنصرين مطابقين (`2, 2`) ما زال يرمي <bdi dir="ltr">Exception</bdi>!
+</details>
+<h3 id="exercise-7-enumerablerange-aggregate-with-string-seed">Exercise #7 (<code>Enumerable.Range</code> + <code>Aggregate</code> with String Seed!)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Enumerable</span><span class="p">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span>
+<span class="w">                  </span><span class="p">.</span><span class="n">Aggregate</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">acc</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">acc</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">r</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">Length</span><span class="p">);</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `12345` ثم `5`**
+- الـ <bdi dir="ltr">Seed</bdi> هو `""` (`<bdi dir="ltr">string</bdi>`)، لذا `+` تصبح دمج نصوص في كل خطوة (`"1"` -&gt; `"12"` -&gt; `"12345"` بطول `5`) وليست جمعاً حسابياً (`15`)!
+</details>
+<h3 id="exercise-8-join-inner-join-drops-unmatched-elements">Exercise #8 (<code>Join</code> = Inner Join Drops Unmatched Elements!)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">emps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ali"</span><span class="p">,</span><span class="w">  </span><span class="n">DeptId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Mona"</span><span class="p">,</span><span class="w"> </span><span class="n">DeptId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Omar"</span><span class="p">,</span><span class="w"> </span><span class="n">DeptId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span><span class="w"> </span><span class="p">}</span>
+<span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">depts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"HR"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"IT"</span><span class="w"> </span><span class="p">}</span>
+<span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emps</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span><span class="n">depts</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">DeptId</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span>
+<span class="w">                  </span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"-"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">Name</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span><span class="s">", "</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">));</span>
+</code></pre></div>
+<details>
+<summary>اضغط لعرض الإجابة والشرح التفصيلي</summary>
+
+**<bdi dir="ltr">Output:</bdi> `<bdi dir="ltr">Ali-HR</bdi>, <bdi dir="ltr">Mona-IT</bdi>`**
+- `<bdi dir="ltr">Join()</bdi>` هو **<bdi dir="ltr">Inner Join</bdi>**؛ لذا `<bdi dir="ltr">Omar</bdi>` (`<bdi dir="ltr">DeptId</bdi> = 9`) يُستبعد لعدم وجود قسم مطابق. وللحفاظ عليه نستخدم **<bdi dir="ltr">Left Join</bdi>** عبر `<bdi dir="ltr">GroupJoin + SelectMany + DefaultIfEmpty()</bdi>` (أو `<bdi dir="ltr">LeftJoin()</bdi>` في .<bdi dir="ltr">NET 10</bdi>!).
+</details>
+<hr/>
+<h2 id="part-2-final-mock-interview-8-questions-1-per-unit">Part 2: Final Mock Interview (8 Questions — 1 Per Unit)</h2>
+<ol>
+<li><strong>(Unit 01 — Element):</strong> قارن بين <code>FirstOrDefault</code> و <code>SingleOrDefault</code> في الذاكرة وفي <bdi dir="ltr">SQL</bdi> المولّد بـ <bdi dir="ltr">EF Core</bdi>، واشرح متى تستخدم <code>DefaultIfEmpty()</code>؟</li>
+<li><strong>(Unit 02 — Aggregation):</strong> إيه الفرق بين <code>Max</code> و <code>MaxBy</code> (.<bdi dir="ltr">NET 6+)</bdi>، وليه <code>Average</code> على <code>List&lt;int&gt;</code> فارغة يرمي <bdi dir="ltr">Exception</bdi> وإزاي تحميه؟</li>
+<li><strong>(Unit 03 — Quantifiers):</strong> ليه <code>empty.All(x =&gt; x &gt; 5)</code> بيرجع <code>true</code>، وإزاي تحل مشكلة الأداء في <code>products.Where(p =&gt; idsList.Contains(p.Id))</code> في الذاكرة؟</li>
+<li><strong>(Unit 04 — Partitioning):</strong> قارن بين <code>TakeWhile</code> و <code>Where</code>، واكتب معادلة <bdi dir="ltr">Pagination</bdi> صحيحة، واشرح متى تنتقل لـ <bdi dir="ltr">Keyset Pagination</bdi>؟</li>
+<li><strong>(Unit 05 — Set):</strong> ليه <code>list1.Intersect(list2)</code> بيرجع <code>0</code> مع <code>class Product</code>، وإزاي تحلها بـ <code>IntersectBy</code> (.<bdi dir="ltr">NET 6+)</bdi> أو <code>record</code>؟</li>
+<li><strong>(Unit 06 — Grouping &amp; Joining):</strong> إيه الفرق بين <code>GroupBy</code> و <code>ToLookup</code> و <code>ToDictionary</code>، وإزاي تعمل <code>LEFT JOIN</code> في <bdi dir="ltr">LINQ</bdi>؟</li>
+<li><strong>(Unit 07 — Gen &amp; Conv):</strong> إيه ناتج <code>Enumerable.Range(3, 4)</code>، وإيه فخ <code>Enumerable.Repeat(new List&lt;int&gt;(), 3)</code>، وأين تضع <code>AsEnumerable()</code> مع <bdi dir="ltr">EF Core</bdi>؟</li>
+<li><strong>(Unit 08 — Combining):</strong> إيه الفرق بين <code>Concat</code> و <code>Union</code>، وبين <code>Append</code> و <code>List.Add</code>، وإزاي تقارن قائمتين بتجاهل الترتيب بـ <code>SequenceEqual</code>؟</li>
+</ol>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>

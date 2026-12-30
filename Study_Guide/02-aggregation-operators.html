@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 02: Aggregation Operators (`Count`, `Sum`, `Average`, `Min`, `Max`, `MinBy`, `MaxBy`, `Aggregate`)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+  --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #0f766e;
+  --code-bg: #f8fafc; --code-text: #0f172a; --code-border: #cbd5e1;
+  --inline-code-bg: #e2e8f0; --inline-code-text: #0f172a;
+  --warn-bg: #fef3c7; --warn-border: #d97706;
+  --tip-bg: #dcfce7; --tip-border: #16a34a;
+  --note-bg: #e0f2fe; --note-border: #0284c7;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8; --border: #334155;
+  --primary: #7dd3fc; --primary-soft: #1e3a8a;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --code-border: #334155;
+  --inline-code-bg: #1e293b; --inline-code-text: #f8fafc;
+  --warn-bg: #451a03; --warn-border: #f59e0b;
+  --tip-bg: #052e16; --tip-border: #22c55e;
+  --note-bg: #0c4a6e; --note-border: #38bdf8;
+}
+a, a:visited { color: var(--primary); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+[data-theme="dark"] .codehilite .k, [data-theme="dark"] .codehilite .kd, [data-theme="dark"] .codehilite .kn, [data-theme="dark"] .codehilite .kt { color: #c084fc; }
+[data-theme="dark"] .codehilite .s, [data-theme="dark"] .codehilite .s1, [data-theme="dark"] .codehilite .s2 { color: #86efac; }
+[data-theme="dark"] .codehilite .c, [data-theme="dark"] .codehilite .c1, [data-theme="dark"] .codehilite .cm { color: #94a3b8; }
+[data-theme="dark"] .codehilite .m, [data-theme="dark"] .codehilite .mi, [data-theme="dark"] .codehilite .mf { color: #fcd34d; }
+[data-theme="dark"] .codehilite .nf, [data-theme="dark"] .codehilite .nc { color: #7dd3fc; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.95; font-size: 16.5px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topbar-nav a {
+  text-decoration: none; color: var(--primary); font-weight: 700; font-size: 13.5px;
+  padding: 4px 10px; border-radius: 6px; background: var(--surface-alt);
+}
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 700;
+}
+.container { max-width: 960px; margin: 28px auto; padding: 32px 38px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); }
+h1 { font-size: 28px; color: var(--text); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 8px; line-height: 1.5; }
+h2 { font-size: 21px; color: var(--text); margin-top: 32px; border-right: 4px solid var(--primary); padding-right: 12px; page-break-after: avoid; }
+h3 { font-size: 17.5px; color: var(--primary); margin-top: 22px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+ul, ol { padding-right: 24px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+code {
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.87em;
+  background: var(--inline-code-bg); color: var(--inline-code-text);
+  padding: 2px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+pre {
+  direction: ltr; text-align: left;
+  background: var(--code-bg); color: var(--code-text);
+  border: 1px solid var(--code-border); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
+  margin: 14px 0; page-break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
+blockquote {
+  margin: 16px 0; padding: 14px 18px; border-radius: 10px;
+  background: var(--note-bg); border-right: 4px solid var(--note-border);
+}
+blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
+blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
+th { background: var(--surface-alt); font-weight: 800; }
+details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
+summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.toc-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.toc-box ul { columns: 2; column-gap: 24px; margin: 8px 0 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+.card {
+  display: block; text-decoration: none; color: inherit; padding: 18px 20px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+}
+.card-title { font-weight: 800; font-size: 16px; color: var(--primary); margin-bottom: 6px; }
+.card-meta { font-size: 13px; color: var(--muted); }
+.codehilite .k, .codehilite .kd, .codehilite .kn, .codehilite .kt { color: #7c3aed; font-weight: 600; }
+.codehilite .s, .codehilite .s1, .codehilite .s2 { color: #15803d; }
+.codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
+.codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media print {
+  .topbar { display: none !important; }
+  body { background: #fff; font-size: 14.5px; line-height: 1.85; }
+  .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  pre, blockquote, table { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-nav"><a href="00-index.html">🏠 الفهرس</a><a href="01-element-operators.html">Unit 01</a><a href="02-aggregation-operators.html">Unit 02</a><a href="03-quantifiers.html">Unit 03</a><a href="04-partitioning-operators.html">Unit 04</a><a href="05-set-operators.html">Unit 05</a><a href="06-grouping-and-joining.html">Unit 06</a><a href="07-generation-and-conversion.html">Unit 07</a><a href="08-combining-operators.html">Unit 08</a><a href="practice.html">🧪 التمارين (Practice)</a><a href="resources.html">📚 المصادر (Resources)</a></div>
+    <button id="themeToggle" class="theme-btn" type="button">🌓 تبديل المظهر</button>
+  </header>
+  <main class="container">
+    <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
+    <h1 id="unit-02-aggregation-operators-count-sum-average-min-max-minby-maxby-aggregate">Unit 02: Aggregation Operators (<code>Count</code>, <code>Sum</code>, <code>Average</code>, <code>Min</code>, <code>Max</code>, <code>MinBy</code>, <code>MaxBy</code>, <code>Aggregate</code>)</h1>
+<blockquote>
+<p><strong>Slides Covered:</strong> Session 02 — Section 02 (Aggregation: <code>Count</code>, <code>Sum</code>, <code>Average</code>, <code>Min</code>, <code>Max</code>, <code>MinBy</code>, <code>MaxBy</code>, <code>Aggregate</code>, &amp; Quick Checks Q1–Q4)<br/>
+<strong>Target Stack:</strong> C# 12/13/14 · .NET 6/8/9/10 (<code>System.Linq</code>)</p>
+</blockquote>
+<hr/>
+<h2 id="1-slide-recap">1. Slide Recap</h2>
+<p>تغطي <strong>Section 02 — Aggregation</strong> المشغلات التي تختزل التسلسل بالكامل إلى <strong>قيمة واحدة فقط</strong> — وجميعها <strong><bdi dir="ltr">Immediate Execution (</bdi>تنفيذ فوري)</strong>:</p>
+<ul>
+<li><strong><code>Count()</code>, <code>Sum()</code>, <code>Average()</code>:</strong></li>
+<li>تعمل على القيم البسيطة (<code>prices.Sum()</code>) أو على الكائنات بتمرير <bdi dir="ltr">Selector (</bdi><code>employees.Sum(e =&gt; e.Salary)</code>).</li>
+<li><strong>ملاحظة أداء مهمة:</strong> <code>list.Count</code> هي <strong>Property</strong> فورية (<code>O(1)</code>) على <code>List&lt;T&gt;</code>؛ بينما <code>list.Count(predicate)</code> هي <bdi dir="ltr">LINQ Method</bdi> تفحص كل عنصر (<code>O(N)</code>).</li>
+<li><strong>سلوك القائمة الفارغة (فخ انترفيو!):</strong> <code>Sum()</code> على قائمة فارغة يرجع <strong><code>0</code></strong>؛ أما <code>Average()</code> و <code>Min()</code> و <code>Max()</code> على قائمة فارغة فترمي <strong><code>InvalidOperationException</code></strong>!</li>
+<li><strong>نوع الإرجاع لـ <code>Average()</code>:</strong> متوسط <code>int</code> يرجّع <strong><code>double</code></strong> (للحفاظ على الكسور!)، ومتوسط <code>decimal</code> يرجّع <strong><code>decimal</code></strong>.</li>
+<li><strong><code>Min()</code> / <code>Max()</code> vs <code>MinBy()</code> / <code>MaxBy()</code> (.NET 6+):</strong></li>
+<li><strong><code>Max(e =&gt; e.Salary)</code></strong> يرجّع <strong>القيمة الرقمية فقط</strong> (<code>15000m</code> من نوع <code>decimal</code>).</li>
+<li><strong><code>MaxBy(e =&gt; e.Salary)</code> (.NET 6+)</strong> يرجّع <strong>كائن الـ <code>Employee</code> نفسه</strong> صاحب أعلى راتب (<code>Mona</code>) في مرور واحد <strong><code>O(N)</code></strong> بدلاً من الطريقة القديمة البطيئة <code>OrderByDescending(e =&gt; e.Salary).First()</code> (<code>O(N log N)</code>)!</li>
+<li><strong><code>Aggregate()</code> — بناء تجميعك المخصص (<bdi dir="ltr">Fold / Reduce):</bdi></strong></li>
+<li>تمشي على التسلسل حاملةً <strong>متراكماً (<code>Accumulator</code>)</strong> يدمج النتيجة السابقة مع العنصر التالي:<ul>
+<li><strong>بدون <bdi dir="ltr">Seed:</bdi></strong> <code>nums.Aggregate((acc, n) =&gt; acc * n)</code> (يبدأ بأول عنصر كـ <code>acc</code>؛ ويرمي <bdi dir="ltr">Exception</bdi> لو القائمة فارغة!).</li>
+<li><strong>مع <bdi dir="ltr">Seed:</bdi></strong> <code>nums.Aggregate(10, (acc, n) =&gt; acc + n)</code> (يبدأ من <code>10</code>؛ وإذا كانت القائمة فارغة يرجّع الـ <code>Seed</code> نفسه بأمان!).</li>
+</ul>
+</li>
+<li><strong>Quick Checks (Q1–Q4):</strong> <code>new[] {2,4,6}.Where(x =&gt; x &gt; 2).Sum()</code> = <code>10</code>؛ أعلى موظف كـ <bdi dir="ltr">Object</bdi> = <code>MaxBy</code>؛ <code>new[] {1,2,3}.Aggregate(10, (acc, x) =&gt; acc - x)</code> = <code>4</code> (<code>10 - 1 - 2 - 3</code>)؛ <code>new List&lt;int&gt;().Average()</code> = <code>InvalidOperationException</code>!</li>
+</ul>
+<blockquote class="callout-warn">
+<p><strong><bdi dir="ltr">Slide Corrections</bdi> &amp; <bdi dir="ltr">Important Traps (</bdi>تنبيهات حرجة في .<bdi dir="ltr">NET):</bdi></strong>
+1. <strong><code>MaxBy()</code> / <code>MinBy()</code> على قائمة فارغة:</strong> على عكس <code>Max()</code> الذي يرمي <code>InvalidOperationException</code> على قائمة فارغة، فإن <strong><code>MaxBy()</code> و <code>MinBy()</code> يرجعان <code>null</code> (أو <code>default(T)</code>)</strong> على قائمة فارغة ولا يرميان <bdi dir="ltr">Exception</bdi>! (لذلك نوع الإرجاع هو <code>Employee?</code>).
+2. <strong>تحذير دمج النصوص بـ <code>Aggregate</code> (<code>a + " " + b</code>):</strong> المثال في السلايد للتوضيح فقط؛ في الإنتاج، دمج آلاف النصوص بـ <code>Aggregate((a, b) =&gt; a + " " + b)</code> يخصص آلاف الـ <code>string</code> المؤقتة على الـ <bdi dir="ltr">Heap (</bdi><code>O(N^2)</code>)! للدمج استخدم دائماً <strong><code>string.Join(" ", words)</code></strong> (<code>O(N)</code>)!
+3. <strong><code>Count()</code> vs <code>LongCount()</code>:</strong> إذا تجاوز عدد العناصر <code>int.MaxValue</code> (~2.14 مليار) استخدم <code>LongCount()</code> (<code>long</code>) لتفادي <code>OverflowException</code>.</p>
+</blockquote>
+<hr/>
+<h2 id="2-from-zero">2. From Zero</h2>
+<p>تخيل إنك <strong>محاسب</strong> معاك كشف فيه 500 موظف ومطلوب منك تطلع <strong>رقم واحد</strong> للمدير:
+- <strong><code>Count</code>:</strong> "عندنا كام موظف؟" -&gt; رقم واحد.
+- <strong><code>Sum</code> / <code>Average</code>:</strong> "إجمالي المرتبات كام؟ ومتوسطها كام؟" -&gt; رقم واحد.
+- <strong><code>Max</code> vs <code>MaxBy</code>:</strong>
+  - لو المدير سأل: <strong>"أعلى مرتب في الشركة كام؟"</strong> -&gt; <strong><code>Max</code></strong> (<code>15,000</code>).
+  - لو المدير سأل: <strong>"مين الموظف اللي بياخد أعلى مرتب؟"</strong> -&gt; <strong><code>MaxBy</code></strong> (<code>Mona</code> بكامل بياناتها!).
+- <strong><code>Aggregate</code>:</strong> زي <strong>كرة ثلج (<code>Accumulator</code>)</strong> بتتدحرج على الجبل؛ كل ما تعدّي على عنصر جديد بتجمعه أو تضربه في نفسها لحد ما توصل لآخر القائمة!</p>
+<hr/>
+<h2 id="3-deep-dive">3. Deep Dive</h2>
+<h3 id="31-complete-runnable-c-examples-verified-on-net-100">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">record</span><span class="w"> </span><span class="nf">Employee</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Dept</span><span class="p">,</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Salary</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Age</span><span class="p">);</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Employee</span><span class="o">&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Ahmed"</span><span class="p">,</span><span class="w">   </span><span class="s">"HR"</span><span class="p">,</span><span class="w">    </span><span class="mf">8000m</span><span class="p">,</span><span class="w">  </span><span class="mi">28</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Sara"</span><span class="p">,</span><span class="w">    </span><span class="s">"HR"</span><span class="p">,</span><span class="w">    </span><span class="mf">9000m</span><span class="p">,</span><span class="w">  </span><span class="mi">32</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Omar"</span><span class="p">,</span><span class="w">    </span><span class="s">"IT"</span><span class="p">,</span><span class="w">    </span><span class="mf">11000m</span><span class="p">,</span><span class="w"> </span><span class="mi">29</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Mona"</span><span class="p">,</span><span class="w">    </span><span class="s">"IT"</span><span class="p">,</span><span class="w">    </span><span class="mf">15000m</span><span class="p">,</span><span class="w"> </span><span class="mi">35</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Ali"</span><span class="p">,</span><span class="w">     </span><span class="s">"IT"</span><span class="p">,</span><span class="w">    </span><span class="mf">10000m</span><span class="p">,</span><span class="w"> </span><span class="mi">24</span><span class="p">),</span>
+<span class="w">    </span><span class="k">new</span><span class="p">(</span><span class="s">"Youssef"</span><span class="p">,</span><span class="w"> </span><span class="s">"Sales"</span><span class="p">,</span><span class="w"> </span><span class="mf">7000m</span><span class="p">,</span><span class="w">  </span><span class="mi">27</span><span class="p">)</span>
+<span class="p">};</span>
+
+<span class="c1">// 1) Count, Sum, Average (Immediate Execution)</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">itCount</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">Count</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Dept</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"IT"</span><span class="p">);</span><span class="w">    </span><span class="c1">// 3</span>
+<span class="kt">decimal</span><span class="w"> </span><span class="n">payroll</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">Sum</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Salary</span><span class="p">);</span><span class="w">            </span><span class="c1">// 60000</span>
+<span class="kt">double</span><span class="w"> </span><span class="n">avgAge</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">Average</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Age</span><span class="p">);</span><span class="w">           </span><span class="c1">// 29.166... (int -&gt; double!)</span>
+
+<span class="c1">// 2) Max vs MaxBy (.NET 6+) — Value vs Element!</span>
+<span class="kt">decimal</span><span class="w"> </span><span class="n">highestSalary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">Max</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Salary</span><span class="p">);</span><span class="w">      </span><span class="c1">// 15000m (decimal)</span>
+<span class="n">Employee</span><span class="o">?</span><span class="w"> </span><span class="n">topEarner</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">MaxBy</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Salary</span><span class="p">);</span><span class="w">    </span><span class="c1">// Mona (Employee, O(N)!)</span>
+<span class="n">Employee</span><span class="o">?</span><span class="w"> </span><span class="n">youngest</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">MinBy</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Age</span><span class="p">);</span><span class="w">       </span><span class="c1">// Ali  (Employee, O(N)!)</span>
+
+<span class="c1">// 3) Aggregate with &amp; without Seed (and Empty Sequence safety!)</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">nums</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">};</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nums</span><span class="p">.</span><span class="n">Aggregate</span><span class="p">((</span><span class="n">acc</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">acc</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">);</span><span class="w">         </span><span class="c1">// 24</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">sub</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">}.</span><span class="n">Aggregate</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">acc</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">acc</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="p">);</span><span class="w"> </span><span class="c1">// 4</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">emptySeed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Array</span><span class="p">.</span><span class="n">Empty</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">().</span><span class="n">Aggregate</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">acc</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">acc</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">x</span><span class="p">);</span><span class="w"> </span><span class="c1">// 42 (safe!)</span>
+
+<span class="c1">// 4) Nullable types &amp; Empty Sequence behavior</span>
+<span class="kt">int?</span><span class="w"> </span><span class="n">safeEmptyMax</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Array</span><span class="p">.</span><span class="n">Empty</span><span class="o">&lt;</span><span class="kt">int?</span><span class="o">&gt;</span><span class="p">().</span><span class="n">Max</span><span class="p">();</span><span class="w">             </span><span class="c1">// null (does NOT throw on nullable!)</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Payroll={payroll}, Top={topEarner?.Name}, Product={product}, Sub={sub}, SafeMax={safeEmptyMax}"</span><span class="p">);</span>
+</code></pre></div>
+<hr/>
+<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<ol>
+<li><strong>سلوك القوائم الفارغة مع الأنواع الـ <bdi dir="ltr">Nullable (</bdi><code>int?</code>, <code>decimal?</code>):</strong>
+   في <bdi dir="ltr">EF Core / SQL Server</bdi>، لو كان جدول <code>Orders</code> فارغاً وكتبت <code>await db.Orders.MaxAsync(o =&gt; o.Total)</code> (حيث <code>Total</code> من نوع <code>decimal</code> غير <bdi dir="ltr">Nullable)</bdi>، يرمي <bdi dir="ltr">EF Core</bdi> <code>InvalidOperationException</code> لأن <bdi dir="ltr">SQL</bdi> يرجّع <code>NULL</code>! <strong>الحل الذهبي في <bdi dir="ltr">EF Core:</bdi></strong> حوله إلى <bdi dir="ltr">Nullable</bdi> داخل الـ <bdi dir="ltr">Selector:</bdi>
+   <code>decimal maxTotal = await db.Orders.MaxAsync(o =&gt; (decimal?)o.Total) ?? 0m;</code> -&gt; يعمل بأمان 100% في <bdi dir="ltr">SQL Server</bdi> حتى لو الجدول فارغ!</li>
+<li><strong><code>TryGetNonEnumeratedCount(out int count)</code> (.NET 6+):</strong>
+   دالة عبقريّة لمعرفة عدد عناصر <code>IEnumerable&lt;T&gt;</code> في <strong><code>O(1)</code></strong> إن كان المصدر <code>List</code>/<code>Array</code>/<code>HashSet</code> دون تشغيل التكرار الفعلي، وتُرجع <code>false</code> إن كان استعلاماً مؤجلاً مثل <code>Where()</code>!</li>
+</ol>
+<hr/>
+<h2 id="5-comparisons">5. Comparisons</h2>
+<h3 id="51-empty-sequence-behavior-across-aggregation-operators">5.1 Empty Sequence Behavior Across Aggregation Operators</h3>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>النتيجة على <code>List&lt;int&gt;</code> فارغة</th>
+<th>النتيجة على <code>List&lt;int?&gt;</code> فارغة</th>
+<th>التعقيد الزمني</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Count()</code></strong></td>
+<td><strong><code>0</code></strong></td>
+<td><strong><code>0</code></strong></td>
+<td><code>O(1)</code> لـ <code>ICollection</code> / <code>O(N)</code> لغيره</td>
+</tr>
+<tr>
+<td><strong><code>Sum()</code></strong></td>
+<td><strong><code>0</code></strong></td>
+<td><strong><code>0</code></strong></td>
+<td><code>O(N)</code></td>
+</tr>
+<tr>
+<td><strong><code>Average()</code></strong></td>
+<td><strong><code>InvalidOperationException</code></strong></td>
+<td><code>null</code></td>
+<td><code>O(N)</code></td>
+</tr>
+<tr>
+<td><strong><code>Min()</code> / <code>Max()</code></strong></td>
+<td><strong><code>InvalidOperationException</code></strong></td>
+<td><code>null</code></td>
+<td><code>O(N)</code></td>
+</tr>
+<tr>
+<td><strong><code>MinBy()</code> / <code>MaxBy()</code></strong></td>
+<td><strong><code>default</code> (<code>null</code> للكلاسات)</strong></td>
+<td><code>null</code></td>
+<td><strong><code>O(N)</code></strong> (أسرع من <code>OrderBy</code>!)</td>
+</tr>
+<tr>
+<td><strong><code>Aggregate(func)</code> (بدون <bdi dir="ltr">Seed)</bdi></strong></td>
+<td><strong><code>InvalidOperationException</code></strong></td>
+<td><code>InvalidOperationException</code></td>
+<td><code>O(N)</code></td>
+</tr>
+<tr>
+<td><strong><code>Aggregate(seed, func)</code> (مع <bdi dir="ltr">Seed)</bdi></strong></td>
+<td><strong><code>seed</code></strong></td>
+<td><strong><code>seed</code></strong></td>
+<td><code>O(N)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision Rule:</strong> إذا أردت الرقم استخدم <code>Max</code>/<code>Min</code> (مع <code>(decimal?)</code> أو <code>DefaultIfEmpty(0)</code> لحماية القوائم الفارغة)؛ وإذا أردت الكائن نفسه استخدم <strong><code>MaxBy</code>/<code>MinBy</code></strong> (<code>O(N)</code>، صفر فرز!)؛ ومرّر <strong><code>Seed</code></strong> دائماً مع <code>Aggregate()</code>!</p>
+<hr/>
+<h2 id="6-definitions">6. Definitions</h2>
+<ul>
+<li><strong>Aggregation Operator:</strong> مشغّل فوري (<code>Immediate</code>) يختزل تسلسلاً كاملاً إلى قيمة مفردة أو كائن واحد.</li>
+<li><strong>Accumulator (<code>acc</code>):</strong> القيمة المتراكمة التي تنتقل من خطوة لأخرى داخل <code>Aggregate()</code>.</li>
+<li><strong>Seed Value:</strong> القيمة الابتدائية للـ <bdi dir="ltr">Accumulator</bdi> في <code>Aggregate(seed, func)</code> (تحمي من القائمة الفارغة وتسمح بأن يكون نوع النتيجة مختلفاً عن نوع عناصر المصدر!).</li>
+<li><strong><code>MaxBy</code> / <code>MinBy</code> (.NET 6+):</strong> مشغلات تجميعية ترجع العنصر الكامل صاحب أكبر/أصغر مفتاح بتعقيد <code>O(N)</code>.</li>
+</ul>
+<hr/>
+<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<p>في لوحة تحكم مالية بـ <bdi dir="ltr">ASP.NET Core:</bdi></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// حساب مؤشرات المبيعات اليومية بأمان كامل حتى في الأيام التي بها 0 مبيعات!</span>
+<span class="kt">decimal</span><span class="w"> </span><span class="n">totalSales</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Orders</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">Date</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">today</span><span class="p">).</span><span class="n">SumAsync</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">decimal?</span><span class="p">)</span><span class="n">o</span><span class="p">.</span><span class="n">Total</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="p">)</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0m</span><span class="p">;</span>
+<span class="kt">decimal</span><span class="w"> </span><span class="n">averageOrder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Orders</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">Date</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">today</span><span class="p">).</span><span class="n">AverageAsync</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">decimal?</span><span class="p">)</span><span class="n">o</span><span class="p">.</span><span class="n">Total</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="p">)</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0m</span><span class="p">;</span>
+<span class="kt">decimal</span><span class="w"> </span><span class="n">maxOrder</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Orders</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">Date</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">today</span><span class="p">).</span><span class="n">MaxAsync</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">decimal?</span><span class="p">)</span><span class="n">o</span><span class="p">.</span><span class="n">Total</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="p">)</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0m</span><span class="p">;</span>
+</code></pre></div>
+<hr/>
+<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h3 id="mistake-1-orderbydescendinge-esalaryfirst-maxby-net-6"><bdi dir="ltr">Mistake 1:</bdi> استخدام <code>OrderByDescending(e =&gt; e.Salary).First()</code> بدلاً من <code>MaxBy()</code> (.NET 6+)</h3>
+<p><strong><bdi dir="ltr">BAD (</bdi>يفرز القائمة كلها <code>O(N log N)</code> ويخصص مصفوفة <code>O(N)</code> فقط لجلب عنصر واحد!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">richest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">OrderByDescending</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Salary</span><span class="p">).</span><span class="n">FirstOrDefault</span><span class="p">();</span>
+</code></pre></div>
+<p><strong><bdi dir="ltr">GOOD (</bdi>مرور واحد <code>O(N)</code> وذاكرة <code>O(1)</code>!):</strong></p>
+<div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">richest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">employees</span><span class="p">.</span><span class="n">MaxBy</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">Salary</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="mistake-2-aggregate-a-b-seed"><bdi dir="ltr">Mistake 2:</bdi> استخدام <code>Aggregate</code> لدمج آلاف النصوص (<code>a + "," + b</code>) أو نسيان الـ <bdi dir="ltr">Seed</bdi> مع قائمة فارغة</h3>
+<p><strong>BAD:</strong> <code>words.Aggregate((a, b) =&gt; a + "," + b)</code> -&gt; بطيء <code>O(N^2)</code> ويرمي <bdi dir="ltr">Exception</bdi> لو القائمة فارغة!<br/>
+<strong>GOOD:</strong> استخدم <strong><code>string.Join(",", words)</code></strong> دائماً لدمج النصوص!</p>
+<hr/>
+<h2 id="9-best-practices">9. Best Practices</h2>
+<ol>
+<li><strong>استخدم <code>MaxBy</code> / <code>MinBy</code></strong> بدلاً من <code>OrderBy().First()</code> لجلب الكائن الأعلى/الأدنى في الذاكرة.</li>
+<li><strong>احمِ <code>Average</code> و <code>Min</code> و <code>Max</code> من القوائم الفارغة</strong> باستخدام <code>(decimal?)</code> في <bdi dir="ltr">EF Core</bdi> أو <code>DefaultIfEmpty(0)</code> في الذاكرة.</li>
+<li><strong>مرّر <code>Seed</code> مع <code>Aggregate</code></strong> دائماً لتجنب <code>InvalidOperationException</code> على القوائم الفارغة.</li>
+<li><strong>استخدم خاصية <code>list.Count</code> (أو <code>array.Length</code>)</strong> بدلاً من <code>list.Count()</code> بدون شرط عندما يكون النوع معروفاً.</li>
+</ol>
+<hr/>
+<h2 id="10-senior-insights">10. Senior Insights</h2>
+<ul>
+<li><strong>لماذا <code>Aggregate</code> لا يُترجم إلى <bdi dir="ltr">SQL</bdi> في <bdi dir="ltr">EF Core</bdi>؟</strong>
+  لأن <bdi dir="ltr">SQL Server</bdi> لا يملك دالة <bdi dir="ltr">Lambda</bdi> عامة تدمج صفاً تلو الآخر بشكل تعسفي (باستثناء الدوال القياسية <code>SUM</code>, <code>COUNT</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>, <code>STRING_AGG</code>). لذلك <code>Aggregate()</code> مخصص لـ <strong>LINQ to Objects</strong> في الذاكرة فقط!</li>
+<li><strong>فخ <bdi dir="ltr">Exercise #7 (</bdi><code>Enumerable.Range(1, 5).Aggregate("", (acc, n) =&gt; acc + n)</code>):</strong> نوع الـ <code>Seed</code> هو <strong><code>string</code> (<code>""</code>)</strong>، لذا يتحول نوع الـ <code>acc</code> إلى <code>string</code> وتصبح علامة <code>+</code> دمج نصوص (<code>"12345"</code> بطول <code>5</code>) وليست جمعاً حسابياً (<code>15</code>)!</li>
+</ul>
+<hr/>
+<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h3 id="q1-junior-maxe-esalary-maxbye-esalary-net-6"><bdi dir="ltr">Q1 (Junior):</bdi> إيه الفرق بين <code>Max(e =&gt; e.Salary)</code> و <code>MaxBy(e =&gt; e.Salary)</code> في .<bdi dir="ltr">NET 6+</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+<strong><code>Max(e =&gt; e.Salary)</code></strong> يرجّع <strong>القيمة القصوى فقط</strong> (مثلاً <code>15000m</code> من نوع <code>decimal</code>) ويرمي <bdi dir="ltr">Exception</bdi> لو القائمة فارغة. أما <strong><code>MaxBy(e =&gt; e.Salary)</code></strong> فيرجّع <strong>كائن الموظف نفسه (<code>Employee?</code>)</strong> صاحب أعلى راتب، بمرور واحد <code>O(N)</code> بدون فرز، ويرجّع <code>null</code> لو القائمة فارغة.
+- <strong>Follow-up:</strong> ما نوع القيمة المرجعة من <code>new[] { 1, 2 }.Average()</code>؟ (الإجابة: <strong><code>double</code></strong> <code>1.5</code> وليس <code>int</code>!).
+- <strong>Red Flag Answer:</strong> "<code>MaxBy</code> بترجع أعلى راتب كرقم بس أسرع."</p>
+<h3 id="q2-mid-sum-average-max-listint-ef-core"><bdi dir="ltr">Q2 (Mid):</bdi> ماذا يحدث عند استدعاء <code>Sum()</code> مقابل <code>Average()</code> مقابل <code>Max()</code> على <code>List&lt;int&gt;</code> فارغة؟ وكيف تتجنب الخطأ في <bdi dir="ltr">EF Core</bdi>؟</h3>
+<p><strong>Model Answer:</strong>
+على <code>List&lt;int&gt;</code> فارغة: <strong><code>Sum()</code></strong> يرجّع <strong><code>0</code></strong> بأمان، بينما <strong><code>Average()</code> و <code>Min()</code> و <code>Max()</code></strong> يرمون <strong><code>InvalidOperationException</code></strong>. لتجنب الخطأ في <bdi dir="ltr">EF Core</bdi> نحول الـ <bdi dir="ltr">Selector</bdi> إلى <bdi dir="ltr">Nullable</bdi> ثم نستخدم <code>??</code>: <code>await db.Orders.MaxAsync(o =&gt; (decimal?)o.Total) ?? 0m;</code>.
+- <strong>Follow-up:</strong> كيف تتصرف <code>Aggregate()</code> على قائمة فارغة بدون <bdi dir="ltr">Seed</bdi> مقابل مع <bdi dir="ltr">Seed</bdi>؟ (الإجابة: بدون <bdi dir="ltr">Seed</bdi> ترمي <code>InvalidOperationException</code>؛ ومع <bdi dir="ltr">Seed</bdi> ترجع الـ <bdi dir="ltr">Seed</bdi> نفسه!).
+- <strong>Red Flag Answer:</strong> "<code>Average()</code> على قائمة فارغة بترجع <code>0</code> أو <code>NaN</code>."</p>
+<h3 id="q3-senior-aggregatea-b-a-b-50000-c"><bdi dir="ltr">Q3 (Senior):</bdi> ما هي التكلفة الخفية لاستخدام <code>Aggregate((a, b) =&gt; a + ", " + b)</code> لدمج 50,000 نص في C#، وما البديل الصحيح؟</h3>
+<p><strong>Model Answer:</strong>
+بما أن <code>string</code> في .<bdi dir="ltr">NET</bdi> غير قابل للتعديل (<strong>Immutable</strong>)، فإن كل خطوة في <code>Aggregate</code> تنشئ <code>string</code> جديداً وتنسخ كل النصوص السابقة، مما يجعل التعقيد الزمني وتخصيصات الذاكرة <strong><code>O(N^2)</code></strong> (مليارات البايتات على الـ <bdi dir="ltr">Heap</bdi> وضغط <bdi dir="ltr">GC</bdi> عنيف!). البديل الصحيح هو <strong><code>string.Join(", ", items)</code></strong> (أو <code>StringBuilder</code> داخل <code>Aggregate</code> مع <code>Seed = new StringBuilder()</code>) بتعقيد <strong><code>O(N)</code></strong>!
+- <strong>Follow-up:</strong> هل <code>list.Count()</code> بدون <bdi dir="ltr">Predicate</bdi> على <code>List&lt;T&gt;</code> تمر على كل العناصر <code>O(N)</code>؟ (الإجابة: لا! <code>Enumerable.Count()</code> يفحص داخلياً <code>if (source is ICollection&lt;T&gt; col) return col.Count;</code> فيرجعها في <code>O(1)</code>؛ لكن استخدام الخاصية <code>list.Count</code> مباشرة يظل أنظف وأسرع بدون فحص الواجهة).
+- <strong>Red Flag Answer:</strong> "<code>Aggregate</code> بيستخدم <code>StringBuilder</code> تلقائياً في الخلفية."</p>
+<hr/>
+<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>المشغّل</th>
+<th>يرجّع</th>
+<th>قائمة فارغة (<code>int</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Count()</code> / <code>Count(pred)</code></td>
+<td><code>int</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Sum()</code></td>
+<td>نفس النوع الرقمي</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Average()</code></td>
+<td><code>double</code> (لـ <code>int</code>) / <code>decimal</code></td>
+<td><strong>يرمي <bdi dir="ltr">Exception</bdi></strong> (احمِ بـ <code>(decimal?)</code>)</td>
+</tr>
+<tr>
+<td><code>Min()</code> / <code>Max()</code></td>
+<td>القيمة القصوى/الدنيا</td>
+<td><strong>يرمي <bdi dir="ltr">Exception</bdi></strong></td>
+</tr>
+<tr>
+<td><code>MinBy()</code> / <code>MaxBy()</code> (.NET 6+)</td>
+<td><strong>العنصر نفسه <code>T?</code></strong> (<code>O(N)</code>)</td>
+<td><code>null</code> / <code>default</code></td>
+</tr>
+<tr>
+<td><code>Aggregate(seed, (acc, x) =&gt; acc + x)</code></td>
+<td>نتيجة التراكم المخصص</td>
+<td><strong><code>seed</code></strong></td>
+</tr>
+</tbody>
+</table>
+  </main>
+  <script>
+const btn = document.getElementById('themeToggle');
+if (btn) {
+  const saved = localStorage.getItem('sg-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('sg-theme', next);
+  });
+}
+</script>
+</body>
+</html>
