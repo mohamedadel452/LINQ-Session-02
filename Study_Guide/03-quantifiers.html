@@ -69,18 +69,21 @@ pre {
   direction: ltr; text-align: left;
   background: var(--code-bg); color: var(--code-text);
   border: 1px solid var(--code-border); border-radius: 10px;
-  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  padding: 16px 18px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  white-space: pre;
   font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
-  margin: 14px 0; page-break-inside: avoid;
+  margin: 14px 0; page-break-inside: avoid; max-width: 100%;
 }
 pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
 blockquote {
   margin: 16px 0; padding: 14px 18px; border-radius: 10px;
   background: var(--note-bg); border-right: 4px solid var(--note-border);
+  overflow-wrap: break-word;
 }
 blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
 blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 18px 0; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; margin: 0; font-size: 14.5px; page-break-inside: avoid; }
 th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
 th { background: var(--surface-alt); font-weight: 800; }
 details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
@@ -99,10 +102,43 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 .codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
 .codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
 .codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media (max-width: 768px) {
+  body { font-size: 15.5px; line-height: 1.85; overflow-x: hidden; }
+  .topbar {
+    padding: 8px 12px; flex-wrap: nowrap; gap: 8px;
+  }
+  .topbar-nav {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 2px; min-width: 0; flex: 1;
+  }
+  .topbar-nav::-webkit-scrollbar { display: none; }
+  .topbar-nav a { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .theme-btn { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .container {
+    margin: 0; padding: 16px 14px; border-radius: 0;
+    border-left: none; border-right: none; max-width: 100%;
+  }
+  h1 { font-size: 21px; padding-bottom: 10px; }
+  h2 { font-size: 18px; margin-top: 24px; padding-right: 10px; }
+  h3 { font-size: 16px; margin-top: 18px; }
+  ul, ol { padding-right: 18px; }
+  .toc-box { padding: 12px 14px; }
+  .toc-box ul { columns: 1; }
+  .card-grid { grid-template-columns: 1fr; gap: 12px; }
+  pre { font-size: 12.2px; padding: 12px; border-radius: 8px; }
+  code { overflow-wrap: anywhere; }
+  table { font-size: 13px; min-width: 640px; }
+  td code, th code { white-space: nowrap; overflow-wrap: normal; }
+  th, td { padding: 8px 10px; }
+  blockquote { padding: 11px 13px; }
+  details { padding: 10px 12px; }
+}
 @media print {
   .topbar { display: none !important; }
   body { background: #fff; font-size: 14.5px; line-height: 1.85; }
   .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  .table-wrap { overflow: visible; }
+  pre { white-space: pre-wrap; word-break: break-word; }
   pre, blockquote, table { page-break-inside: avoid; }
 }
 </style>
@@ -114,13 +150,13 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
   </header>
   <main class="container">
     <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
-    <h1 id="unit-03-quantifier-operators-any-all-contains-the-empty-sequence-trap">Unit 03: Quantifier Operators (<code>Any</code>, <code>All</code>, <code>Contains</code> &amp; The Empty-Sequence Trap!)</h1>
+    <h1 dir="ltr" id="unit-03-quantifier-operators-any-all-contains-the-empty-sequence-trap" style="text-align: left;">Unit 03: Quantifier Operators (<code>Any</code>, <code>All</code>, <code>Contains</code> &amp; The Empty-Sequence Trap!)</h1>
 <blockquote>
 <p><strong>Slides Covered:</strong> Session 02 — Section 03 (Quantifiers: <code>Any()</code>, <code>All()</code>, <code>Contains()</code>, &amp; Quick Checks Q1–Q3)<br/>
 <strong>Target Stack:</strong> C# 12/13/14 · .NET 8/9/10 (<code>System.Linq</code>)</p>
 </blockquote>
 <hr/>
-<h2 id="1-slide-recap">1. Slide Recap</h2>
+<h2 dir="ltr" id="1-slide-recap" style="text-align: left;">1. Slide Recap</h2>
 <p>تغطي <strong>Section 03 — Quantifiers</strong> المشغلات التي تجيب عن أسئلة <strong><code>نعم / لا</code> (<code>bool</code>)</strong> حول التسلسل — وجميعها <strong>Immediate Execution</strong> مع ميزة <strong>Short-Circuiting</strong> (تتوقف فور معرفة الإجابة!):</p>
 <ul>
 <li><strong><code>Any()</code> — هل يوجد عنصر واحد على الأقل؟ (منطق <code>OR</code>):</strong></li>
@@ -146,14 +182,14 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 - في الكود المحلي (<strong>LINQ to Objects</strong>)، كتابة <code>products.Where(p =&gt; idsList.Contains(p.Id))</code> حيث <code>idsList</code> هو <code>List&lt;int&gt;</code> فيه 10,000 رقم يجعل التعقيد <strong><code>O(N × M)</code></strong> (كارثة أداء!) لأن <code>List.Contains</code> بحث خطي <code>O(M)</code>. <strong>الحل السريع:</strong> حوّل <code>ids</code> إلى <strong><code>HashSet&lt;int&gt;</code> (<code>var idSet = ids.ToHashSet();</code>)</strong> قبل <code>Where</code> -&gt; يصبح <code>idSet.Contains(p.Id)</code> بحث <strong><code>O(1)</code></strong> وينخفض الزمن الكلي إلى <strong><code>O(N)</code></strong>!</p>
 </blockquote>
 <hr/>
-<h2 id="2-from-zero">2. From Zero</h2>
+<h2 dir="ltr" id="2-from-zero" style="text-align: left;">2. From Zero</h2>
 <p>تخيل إنك <strong>مراقب امتحان</strong> في قاعة فيها 50 طالب:
 - <strong><code>Any(s =&gt; s.IsCheating)</code>:</strong> "هل فيه <strong>أي طالب واحد</strong> بيغش؟" — أول ما تمسك أول طالب بيغش بتوقف البحث وتقول <strong>"نعم (<code>true</code>)"</strong> فوراً!
 - <strong><code>All(s =&gt; s.HasPen)</code>:</strong> "هل <strong>كل الطلاب</strong> معاهم قلم؟" — أول طالب تلاقيه من غير قلم بتوقف وتقول <strong>"لأ (<code>false</code>)"</strong> فوراً!
 - <strong>طب لو القاعة فاضية تماماً (<code>0 طلاب</code>) وسألتك: "هل فيه أي طالب في القاعة دي مش معاه قلم؟"</strong> الإجابة "لأ مفيش حد كسر الشرط" -&gt; إذن رياضياً <strong><code>All()</code> ترجّع <code>true</code></strong> (تسمى في المنطق الرياضي <strong>Vacuous Truth</strong>)! عشان كده لازم تسأل الأول: "هل القاعة فيها طلاب أصلاً (<code>Any()</code>) <strong>و</strong> كلهم معاهم قلم (<code>All()</code>)؟".</p>
 <hr/>
-<h2 id="3-deep-dive">3. Deep Dive</h2>
-<h3 id="31-complete-runnable-c-examples-verified-on-net-100">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
+<h2 dir="ltr" id="3-deep-dive" style="text-align: left;">3. Deep Dive</h2>
+<h3 dir="ltr" id="31-complete-runnable-c-examples-verified-on-net-100" style="text-align: left;">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
 <div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">ages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">22</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="p">};</span>
 
 <span class="c1">// 1) Any() &amp; All() — Short-Circuiting</span>
@@ -176,16 +212,16 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Minor={hasMinor}, EmptyAll={emptyAll}, Safe={safeCheck}, Admin={isAdmin}, Matches={string.Join("</span><span class="p">,</span><span class="s">", matchingIds)}"</span><span class="p">);</span>
 </code></pre></div>
 <hr/>
-<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<h2 dir="ltr" id="4-beyond-the-slides" style="text-align: left;">4. Beyond the Slides</h2>
 <ol>
 <li><strong>كيف يترجم <bdi dir="ltr">EF Core 8/9/10</bdi> جملة <code>ids.Contains(p.Id)</code> في <bdi dir="ltr">SQL Server</bdi>؟</strong>
    في <bdi dir="ltr">EF Core 8+</bdi>، بدلاً من توليد <code>WHERE Id IN (1, 2, 3, 4)</code> التي تكسر الـ <bdi dir="ltr">SQL Plan Cache</bdi> مع كل عدد مختلف من العناصر، يستخدم <bdi dir="ltr">EF Core</bdi> تلقائياً <strong><code>OPENJSON(@__ids_0)</code></strong> لتوليد <bdi dir="ltr">Execution Plan</bdi> واحد قابل لإعادة الاستخدام في <bdi dir="ltr">SQL Server</bdi>!</li>
 <li><strong>مع <code>Contains</code> على <code>StringComparer</code> في <bdi dir="ltr">EF Core:</bdi></strong> تمرير <code>StringComparer.OrdinalIgnoreCase</code> داخل <code>IQueryable.Contains()</code> لا يُترجم إلى <bdi dir="ltr">SQL (</bdi>لأن <bdi dir="ltr">SQL Server</bdi> يحدد حساسية الأحرف من الـ <bdi dir="ltr">Collation</bdi> مثل <code>CI_AS</code>) — استخدمه فقط في <bdi dir="ltr">LINQ to Objects</bdi> في الذاكرة!</li>
 </ol>
 <hr/>
-<h2 id="5-comparisons">5. Comparisons</h2>
-<h3 id="51-any-vs-all-vs-contains">5.1 <code>Any()</code> vs <code>All()</code> vs <code>Contains()</code></h3>
-<table>
+<h2 dir="ltr" id="5-comparisons" style="text-align: left;">5. Comparisons</h2>
+<h3 dir="ltr" id="51-any-vs-all-vs-contains" style="text-align: left;">5.1 <code>Any()</code> vs <code>All()</code> vs <code>Contains()</code></h3>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>المشغّل</th>
@@ -218,10 +254,10 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <td><code>WHERE Col IN (1, 4, 7)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Decision Rule:</strong> استخدم <code>Any()</code> دائماً بدلاً من <code>Count() &gt; 0</code>؛ اربط <code>All()</code> بـ <code>list.Any() &amp;&amp;</code> عند الحاجة لقائمة غير فارغة؛ واستخدم <code>HashSet&lt;T&gt;.Contains()</code> داخل <code>Where</code> للسرعة <code>O(1)</code> في الذاكرة، و <code>Any(x =&gt; x.Id == id)</code> للبحث في قائمة كائنات!</p>
 <hr/>
-<h2 id="6-definitions">6. Definitions</h2>
+<h2 dir="ltr" id="6-definitions" style="text-align: left;">6. Definitions</h2>
 <ul>
 <li><strong>Quantifier Operator:</strong> مشغّل فوري (<code>Immediate Execution</code>) يرجع قيمة منطقية <code>bool</code> ويتوقف فور تحديد الإجابة دون إكمال فحص باقي العناصر.</li>
 <li><strong>Short-Circuit Evaluation:</strong> إنهاء فحص التسلسل مبكراً بمجرد تحقق شرط <code>Any</code> أو فشل شرط <code>All</code> لتوفير وقت المعالج والـ I/O.</li>
@@ -229,7 +265,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <li><strong>Reference Equality:</strong> مقارنة عنوانين في الـ <bdi dir="ltr">Heap (</bdi>الافتراضي لـ <code>Contains</code> على الكلاسات العادية).</li>
 </ul>
 <hr/>
-<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<h2 dir="ltr" id="7-real-world-usage" style="text-align: left;">7. Real-World Usage</h2>
 <p>في منطق اعتماد الطلبات (<code>Order Approval Rule</code>) وشحن البضائع في <bdi dir="ltr">ASP.NET Core</bdi> و <bdi dir="ltr">SQL Server:</bdi></p>
 <div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// هل الطلب يحتوي بنوداً أصلاً، وكل البنود متوفرة في المخزون؟</span>
 <span class="kt">bool</span><span class="w"> </span><span class="n">canShipOrder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="n">Any</span><span class="p">()</span>
@@ -237,7 +273,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 </code></pre></div>
 <p>بدون <code>order.Items.Any() &amp;&amp;</code>، أي طلب فارغ (<code>0</code> بنود) كان سيُعتمد للشحن بـ <code>true</code> ويسبب كارثة تشغيلية وفواتير فارغة في النظام!</p>
 <hr/>
-<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h2 dir="ltr" id="8-common-mistakes" style="text-align: left;">8. Common Mistakes</h2>
 <h3 id="mistake-1-all"><bdi dir="ltr">Mistake 1:</bdi> نسيان فخ <code>All()</code> على قائمة فارغة في قواعد الأمان أو الدفع</h3>
 <p><strong><bdi dir="ltr">BAD (</bdi>إذا كانت <code>invoice.Items</code> فارغة، يرجع <code>true</code> بالخطأ!):</strong></p>
 <div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">allPaid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">invoice</span><span class="p">.</span><span class="n">Items</span><span class="p">.</span><span class="n">All</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">IsPaid</span><span class="p">);</span><span class="w"> </span><span class="c1">// true on empty list!</span>
@@ -249,7 +285,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <p><strong>BAD:</strong> يقارن المراجع في الذاكرة فيرجّع <code>false</code> دائماً حتى لو <code>Id = 1</code> موجود!<br/>
 <strong>GOOD:</strong> استخدم <strong><code>products.Any(p =&gt; p.Id == 1)</code></strong> (أو حوّل <code>Product</code> إلى <code>record</code>!).</p>
 <hr/>
-<h2 id="9-best-practices">9. Best Practices</h2>
+<h2 dir="ltr" id="9-best-practices" style="text-align: left;">9. Best Practices</h2>
 <ol>
 <li><strong>استخدم <code>Any()</code> بدلاً من <code>Count() &gt; 0</code></strong> في كل الكود (أسرع في الذاكرة وفي <bdi dir="ltr">SQL Server).</bdi></li>
 <li><strong>لا تكتب <code>list.All(predicate)</code> وحدها</strong> في شروط العمل الحرجة دون التأكد هل القائمة الفارغة مقبولة أم يجب إضافة <code>list.Any() &amp;&amp;</code>.</li>
@@ -257,14 +293,14 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <li><strong>استخدم <code>Any(p =&gt; p.Id == targetId)</code></strong> بدلاً من <code>Contains(obj)</code> مع الكلاسات العادية.</li>
 </ol>
 <hr/>
-<h2 id="10-senior-insights">10. Senior Insights</h2>
+<h2 dir="ltr" id="10-senior-insights" style="text-align: left;">10. Senior Insights</h2>
 <ul>
 <li><strong>لماذا <code>Any()</code> في <bdi dir="ltr">SQL Server</bdi> أسرع بـ 100<bdi dir="ltr">x</bdi> من <code>Count() &gt; 0</code>؟</strong>
   على جدول فيه 5 ملايين طلب معلق، <code>Count(o =&gt; o.IsPending) &gt; 0</code> يجبر <bdi dir="ltr">SQL Server</bdi> على عدّ الـ 5 ملايين صف بالكامل (<code>SELECT COUNT(*)</code>)؛ بينما <code>Any(o =&gt; o.IsPending)</code> يولّد <code>IF EXISTS (SELECT 1 FROM Orders WHERE IsPending = 1)</code> فيتوقف <bdi dir="ltr">SQL Server</bdi> عند <strong>أول صف واحد (1 <bdi dir="ltr">Logical Read</bdi>!)</strong>!</li>
 <li><strong>تذكر في <code>List&lt;T&gt;</code>:</strong> <code>list.Count &gt; 0</code> (خاصية <code>O(1)</code>) أسرع قليلاً من <code>list.Any()</code> (تستدعي <bdi dir="ltr">Extension Method + Enumerator)</bdi> عندما يكون النوع المصرّح به <code>List&lt;T&gt;</code> أو <code>T[]</code>! أما مع <code>IEnumerable&lt;T&gt;</code> أو <code>IQueryable&lt;T&gt;</code> فـ <code>.Any()</code> هي الملك بلا منازع!</li>
 </ul>
 <hr/>
-<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h2 dir="ltr" id="11-interview-questions" style="text-align: left;">11. Interview Questions</h2>
 <h3 id="q1-junior-ordersanyo-oispending-orderscounto-oispending-0"><bdi dir="ltr">Q1 (Junior):</bdi> ليه نستخدم <code>orders.Any(o =&gt; o.IsPending)</code> بدلاً من <code>orders.Count(o =&gt; o.IsPending) &gt; 0</code>؟</h3>
 <p><strong>Model Answer:</strong>
 لأن <strong><code>Any()</code></strong> تستخدم <strong>Short-Circuiting</strong>: تتوقف فور العثور على <strong>أول عنصر مطابق</strong> (وفي <bdi dir="ltr">EF Core</bdi> تترجم إلى <code>EXISTS</code> في <bdi dir="ltr">SQL)</bdi>، بينما <code>Count(predicate) &gt; 0</code> تفحص وتعدّ <strong>كل العناصر</strong> في التسلسل أو الجدول أولاً قبل المقارنة مع الصفر!
@@ -281,8 +317,8 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 - <strong>Follow-up:</strong> لماذا يرجع <code>products.Contains(new Product { Id = 1 })</code> قيمة <code>false</code> حتى لو <code>Id = 1</code> موجود؟ (الإجابة: لأن <code>Product</code> كلاس عادي يستخدم <bdi dir="ltr">Reference Equality</bdi> افتراضياً؛ نستخدم <code>products.Any(p =&gt; p.Id == 1)</code> أو نحوله إلى <code>record</code>).
 - <strong>Red Flag Answer:</strong> "نستخدم <code>Parallel.ForEach</code> عشان نسرّع الـ <code>List.Contains</code>."</p>
 <hr/>
-<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
-<table>
+<h2 dir="ltr" id="12-cheat-sheet" style="text-align: left;">12. Cheat Sheet</h2>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>المشغّل</th>
@@ -311,7 +347,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <td>استخدم <code>HashSet&lt;T&gt;</code> في الذاكرة لـ <code>O(1)</code> و <code>Any</code> للكائنات</td>
 </tr>
 </tbody>
-</table>
+</table></div>
   </main>
   <script>
 const btn = document.getElementById('themeToggle');

@@ -69,18 +69,21 @@ pre {
   direction: ltr; text-align: left;
   background: var(--code-bg); color: var(--code-text);
   border: 1px solid var(--code-border); border-radius: 10px;
-  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  padding: 16px 18px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  white-space: pre;
   font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
-  margin: 14px 0; page-break-inside: avoid;
+  margin: 14px 0; page-break-inside: avoid; max-width: 100%;
 }
 pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
 blockquote {
   margin: 16px 0; padding: 14px 18px; border-radius: 10px;
   background: var(--note-bg); border-right: 4px solid var(--note-border);
+  overflow-wrap: break-word;
 }
 blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
 blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 18px 0; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; margin: 0; font-size: 14.5px; page-break-inside: avoid; }
 th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
 th { background: var(--surface-alt); font-weight: 800; }
 details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
@@ -99,10 +102,43 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 .codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
 .codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
 .codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media (max-width: 768px) {
+  body { font-size: 15.5px; line-height: 1.85; overflow-x: hidden; }
+  .topbar {
+    padding: 8px 12px; flex-wrap: nowrap; gap: 8px;
+  }
+  .topbar-nav {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 2px; min-width: 0; flex: 1;
+  }
+  .topbar-nav::-webkit-scrollbar { display: none; }
+  .topbar-nav a { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .theme-btn { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .container {
+    margin: 0; padding: 16px 14px; border-radius: 0;
+    border-left: none; border-right: none; max-width: 100%;
+  }
+  h1 { font-size: 21px; padding-bottom: 10px; }
+  h2 { font-size: 18px; margin-top: 24px; padding-right: 10px; }
+  h3 { font-size: 16px; margin-top: 18px; }
+  ul, ol { padding-right: 18px; }
+  .toc-box { padding: 12px 14px; }
+  .toc-box ul { columns: 1; }
+  .card-grid { grid-template-columns: 1fr; gap: 12px; }
+  pre { font-size: 12.2px; padding: 12px; border-radius: 8px; }
+  code { overflow-wrap: anywhere; }
+  table { font-size: 13px; min-width: 640px; }
+  td code, th code { white-space: nowrap; overflow-wrap: normal; }
+  th, td { padding: 8px 10px; }
+  blockquote { padding: 11px 13px; }
+  details { padding: 10px 12px; }
+}
 @media print {
   .topbar { display: none !important; }
   body { background: #fff; font-size: 14.5px; line-height: 1.85; }
   .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  .table-wrap { overflow: visible; }
+  pre { white-space: pre-wrap; word-break: break-word; }
   pre, blockquote, table { page-break-inside: avoid; }
 }
 </style>

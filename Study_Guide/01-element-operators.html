@@ -69,18 +69,21 @@ pre {
   direction: ltr; text-align: left;
   background: var(--code-bg); color: var(--code-text);
   border: 1px solid var(--code-border); border-radius: 10px;
-  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  padding: 16px 18px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  white-space: pre;
   font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
-  margin: 14px 0; page-break-inside: avoid;
+  margin: 14px 0; page-break-inside: avoid; max-width: 100%;
 }
 pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
 blockquote {
   margin: 16px 0; padding: 14px 18px; border-radius: 10px;
   background: var(--note-bg); border-right: 4px solid var(--note-border);
+  overflow-wrap: break-word;
 }
 blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
 blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 18px 0; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; margin: 0; font-size: 14.5px; page-break-inside: avoid; }
 th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
 th { background: var(--surface-alt); font-weight: 800; }
 details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
@@ -99,10 +102,43 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 .codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
 .codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
 .codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media (max-width: 768px) {
+  body { font-size: 15.5px; line-height: 1.85; overflow-x: hidden; }
+  .topbar {
+    padding: 8px 12px; flex-wrap: nowrap; gap: 8px;
+  }
+  .topbar-nav {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 2px; min-width: 0; flex: 1;
+  }
+  .topbar-nav::-webkit-scrollbar { display: none; }
+  .topbar-nav a { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .theme-btn { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .container {
+    margin: 0; padding: 16px 14px; border-radius: 0;
+    border-left: none; border-right: none; max-width: 100%;
+  }
+  h1 { font-size: 21px; padding-bottom: 10px; }
+  h2 { font-size: 18px; margin-top: 24px; padding-right: 10px; }
+  h3 { font-size: 16px; margin-top: 18px; }
+  ul, ol { padding-right: 18px; }
+  .toc-box { padding: 12px 14px; }
+  .toc-box ul { columns: 1; }
+  .card-grid { grid-template-columns: 1fr; gap: 12px; }
+  pre { font-size: 12.2px; padding: 12px; border-radius: 8px; }
+  code { overflow-wrap: anywhere; }
+  table { font-size: 13px; min-width: 640px; }
+  td code, th code { white-space: nowrap; overflow-wrap: normal; }
+  th, td { padding: 8px 10px; }
+  blockquote { padding: 11px 13px; }
+  details { padding: 10px 12px; }
+}
 @media print {
   .topbar { display: none !important; }
   body { background: #fff; font-size: 14.5px; line-height: 1.85; }
   .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  .table-wrap { overflow: visible; }
+  pre { white-space: pre-wrap; word-break: break-word; }
   pre, blockquote, table { page-break-inside: avoid; }
 }
 </style>
@@ -114,13 +150,13 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
   </header>
   <main class="container">
     <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
-    <h1 id="unit-01-element-operators-first-last-single-elementat-defaultifempty">Unit 01: Element Operators (<code>First</code>, <code>Last</code>, <code>Single</code>, <code>ElementAt</code>, <code>DefaultIfEmpty</code>)</h1>
+    <h1 dir="ltr" id="unit-01-element-operators-first-last-single-elementat-defaultifempty" style="text-align: left;">Unit 01: Element Operators (<code>First</code>, <code>Last</code>, <code>Single</code>, <code>ElementAt</code>, <code>DefaultIfEmpty</code>)</h1>
 <blockquote>
 <p><strong>Slides Covered:</strong> Session 02 — Intro, Agenda, LINQ Operator Map &amp; Section 01 (Element Operators + Quick Checks Q1–Q4)<br/>
 <strong>Target Stack:</strong> C# 12/13/14 · .NET 6/8/9/10 (<code>System.Linq</code>)</p>
 </blockquote>
 <hr/>
-<h2 id="1-slide-recap">1. Slide Recap</h2>
+<h2 dir="ltr" id="1-slide-recap" style="text-align: left;">1. Slide Recap</h2>
 <p>تبدأ جلسة <strong>LINQ — Session 02</strong> بخريطة مشغلات <bdi dir="ltr">LINQ</bdi> الكاملة (<strong>The LINQ Operator Map</strong>) التي تربط ما درسناه في <bdi dir="ltr">Session 01 (</bdi><code>Filtering</code>, <code>Projection</code>, <code>Ordering</code>) ببقية فئات المشغلات الـ 8 اليوم، ثم تدخل مباشرة في <strong>Section 01 — Element Operators</strong> (استخراج عنصر واحد من التسلسل):</p>
 <ul>
 <li><strong><code>First()</code> &amp; <code>FirstOrDefault()</code> (تنفيذ فوري — <bdi dir="ltr">Immediate Execution):</bdi></strong></li>
@@ -145,15 +181,15 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 2. <strong>تحذير <code>Last()</code> في <bdi dir="ltr">EF Core:</bdi></strong> لا يمكنك استدعاء <code>db.Orders.Last()</code> في <bdi dir="ltr">EF Core</bdi> <strong>بدون <code>OrderBy()</code> قبلها</strong>! سيرمي <bdi dir="ltr">EF Core</bdi> خطأ لأن جداول <bdi dir="ltr">SQL</bdi> ليس لها ترتيب مضمون بدون <code>ORDER BY</code>.</p>
 </blockquote>
 <hr/>
-<h2 id="2-from-zero">2. From Zero</h2>
+<h2 dir="ltr" id="2-from-zero" style="text-align: left;">2. From Zero</h2>
 <p>تخيل إنك بتبحث عن <strong>عميل</strong> في دفتر سجلات:
 - <strong><code>First()</code>:</strong> "هاتلي <strong>أول</strong> عميل اسمه أحمد، ولو مالقيتش صوّت (<code>Exception</code>)!" — أول ما تلاقي أول أحمد بتقفل الدفتر فوراً وما تكملش قراءة!
 - <strong><code>FirstOrDefault()</code>:</strong> "هاتلي أول أحمد، ولو مالقيتش قولي <code>null</code> بهدوء."
 - <strong><code>Single()</code>:</strong> "هاتلي صاحب الرقم القومي <code>2990101</code> — <strong>لازم يكون واحد بس!</strong> لو مالقيتش صوّت، ولو لقيت <strong>اتنين</strong> بنفس الرقم القومي فدي <strong>كارثة وتزوير</strong> فصوّت فوراً (<code>Exception</code>)!"
 - <strong><code>DefaultIfEmpty(0)</code>:</strong> "لو الطبق فاضي حط فيه <code>0</code> احتياطي عشان لما نسأل عن أكبر رقم (<code>Max</code>) المطبخ ما يضربش!"</p>
 <hr/>
-<h2 id="3-deep-dive">3. Deep Dive</h2>
-<h3 id="31-complete-runnable-c-examples-verified-on-net-100">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
+<h2 dir="ltr" id="3-deep-dive" style="text-align: left;">3. Deep Dive</h2>
+<h3 dir="ltr" id="31-complete-runnable-c-examples-verified-on-net-100" style="text-align: left;">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
 <div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="p">};</span>
 
 <span class="c1">// 1) First / FirstOrDefault (+ .NET 6 custom default value)</span>
@@ -179,10 +215,10 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 
 <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"First={firstBig}, Safe={safeNeg1}, ^2={beforeLast}, Best={bestScore}"</span><span class="p">);</span>
 </code></pre></div>
-<h3 id="32-performance-internals-ilistt-fast-path-in-net">3.2 Performance Internals: <code>IList&lt;T&gt;</code> Fast Path in .NET</h3>
+<h3 dir="ltr" id="32-performance-internals-ilistt-fast-path-in-net" style="text-align: left;">3.2 Performance Internals: <code>IList&lt;T&gt;</code> Fast Path in .NET</h3>
 <p>في .<bdi dir="ltr">NET</bdi>، دوال <code>Last()</code> و <code>ElementAt(i)</code> ذكية جداً: لو المصدر ينفذ <strong><code>IList&lt;T&gt;</code></strong> (مثل <code>List&lt;T&gt;</code> أو <code>T[]</code>)، تصل للعنصر مباشرة بـ <strong><code>O(1)</code> (<code>list[list.Count - 1]</code> أو <code>list[i]</code>)</strong> بدون عمل <bdi dir="ltr">Loop</bdi>! أما على <code>IEnumerable&lt;T&gt;</code> عادي (مثل نتيجة <code>Where</code>) فتضطر للمشي على كل العناصر <strong><code>O(N)</code></strong>!</p>
 <hr/>
-<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<h2 dir="ltr" id="4-beyond-the-slides" style="text-align: left;">4. Beyond the Slides</h2>
 <ol>
 <li><strong>خطر القيمة الافتراضية <code>0</code> مع <code>FirstOrDefault()</code> على <code>List&lt;int&gt;</code> (لماذا .<bdi dir="ltr">NET 6</bdi> أضافت <bdi dir="ltr">Custom Default</bdi>!):</strong>
    لو بحثت في <code>List&lt;int&gt; nums = [0, 5, 10]</code> عن رقم معين ورجع <code>FirstOrDefault()</code> قيمة <code>0</code>: <strong>هل وجد العنصر <code>0</code> فعلاً أم لم يجد شيئاً فرجع <code>default(int)</code>؟!</strong> قبل .<bdi dir="ltr">NET 6</bdi> لم يكن ممكناً التمييز بسهولة؛ أما الآن فنمرر قيمة حارسة (<bdi dir="ltr">Sentinel):</bdi> <code>nums.FirstOrDefault(n =&gt; n &lt; 0, -1)</code> أو نستخدم <code>int?</code>!</li>
@@ -190,9 +226,9 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
    للقراءة السريعة المباشرة من <code>List&lt;T&gt;</code> أو <code>T[]</code> بعد التأكد أن <code>list.Count &gt; 0</code>، الوصول بالفهرس <code>list[0]</code> و <code>list[^1]</code> أسرع من استدعاء <bdi dir="ltr">Extension Method</bdi> وأوضح للقارئ!</li>
 </ol>
 <hr/>
-<h2 id="5-comparisons">5. Comparisons</h2>
-<h3 id="51-complete-element-operators-matrix-0-matches-vs-1-match-vs-2-matches">5.1 Complete Element Operators Matrix (0 Matches vs 1 Match vs 2+ Matches)</h3>
-<table>
+<h2 dir="ltr" id="5-comparisons" style="text-align: left;">5. Comparisons</h2>
+<h3 dir="ltr" id="51-complete-element-operators-matrix-0-matches-vs-1-match-vs-2-matches" style="text-align: left;">5.1 Complete Element Operators Matrix (0 Matches vs 1 Match vs 2+ Matches)</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>المشغّل</th>
@@ -261,10 +297,10 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <td>حماية <code>Max</code>/<code>Min</code> من القائمة الفارغة وعمل <bdi dir="ltr">Left Join</bdi></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Decision Rule:</strong> للبحث بـ <code>Primary Key</code> أو <code>Email</code> فريد استخدم <strong><code>SingleOrDefault()</code></strong> لاكتشاف أي تكرار فاسد فوراً؛ لأحدث/أول عنصر بعد <code>OrderBy</code> استخدم <strong><code>FirstOrDefault()</code></strong>؛ وللـ <bdi dir="ltr">Left Join</bdi> أو حماية <code>Max()</code> استخدم <strong><code>DefaultIfEmpty()</code></strong>!</p>
 <hr/>
-<h2 id="6-definitions">6. Definitions</h2>
+<h2 dir="ltr" id="6-definitions" style="text-align: left;">6. Definitions</h2>
 <ul>
 <li><strong>Element Operator:</strong> مشغّل <bdi dir="ltr">LINQ</bdi> يستخرج عنصراً واحداً محدداً من التسلسل وينفّذ فورياً (<code>Immediate</code>) ما عدا <code>DefaultIfEmpty</code>.</li>
 <li><strong><code>default(T)</code>:</strong> القيمة الافتراضية للنوع (<code>0</code> للأرقام، <code>false</code> للمنطقي، <code>null</code> للأنواع المرجعية مثل <code>string</code> و <code>class</code>).</li>
@@ -272,7 +308,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <li><strong>Short-Circuiting:</strong> التوقف المبكر عن التكرار فور إيجاد النتيجة المطلوبة (مثل <code>First()</code>).</li>
 </ul>
 <hr/>
-<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<h2 dir="ltr" id="7-real-world-usage" style="text-align: left;">7. Real-World Usage</h2>
 <p>في خدمة مصادقة بـ <bdi dir="ltr">ASP.NET Core + EF Core:</bdi></p>
 <div class="codehilite"><pre dir="ltr"><span></span><code><span class="c1">// نستخدم SingleOrDefaultAsync مع Email (عليه UNIQUE INDEX) لاكتشاف أي تكرار فاسد فوراً</span>
 <span class="n">User</span><span class="o">?</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">Users</span>
@@ -287,7 +323,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <span class="w">    </span><span class="p">.</span><span class="n">FirstOrDefaultAsync</span><span class="p">(</span><span class="n">ct</span><span class="p">);</span>
 </code></pre></div>
 <hr/>
-<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h2 dir="ltr" id="8-common-mistakes" style="text-align: left;">8. Common Mistakes</h2>
 <h3 id="mistake-1-singleordefault-exception"><bdi dir="ltr">Mistake 1:</bdi> افتراض أن <code>SingleOrDefault()</code> لا يرمي <bdi dir="ltr">Exception</bdi> أبداً!</h3>
 <p><strong><bdi dir="ltr">BAD (</bdi>على قائمة فيها عنصران بنفس المدينة، <code>SingleOrDefault</code> ما زال يرمي <code>InvalidOperationException</code>!):</strong></p>
 <div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">cairoUser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">users</span><span class="p">.</span><span class="n">SingleOrDefault</span><span class="p">(</span><span class="n">u</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">City</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"Cairo"</span><span class="p">);</span><span class="w"> </span><span class="c1">// Crashes when 2+ users live in Cairo!</span>
@@ -299,7 +335,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <p><strong>BAD:</strong> <code>var emp = employees.First(e =&gt; e.Name == inputName);</code> -&gt; <code>500 Internal Server Error</code> لو الاسم غير موجود!<br/>
 <strong>GOOD:</strong> <code>var emp = employees.FirstOrDefault(e =&gt; e.Name == inputName); if (emp is null) return NotFound();</code>.</p>
 <hr/>
-<h2 id="9-best-practices">9. Best Practices</h2>
+<h2 dir="ltr" id="9-best-practices" style="text-align: left;">9. Best Practices</h2>
 <ol>
 <li><strong>استخدم <code>FirstOrDefault()</code> مع <code>OrderByDescending()</code></strong> بدلاً من <code>LastOrDefault()</code> في <bdi dir="ltr">EF Core (</bdi>تترجم مباشرة لـ <code>SELECT TOP (1) ORDER BY DESC</code>).</li>
 <li><strong>مرّر قيمة افتراضية مخصصة في .<bdi dir="ltr">NET 6+</bdi></strong> (<code>FirstOrDefault(predicate, -1)</code>) عند التعامل مع <bdi dir="ltr">Value Types</bdi> مثل <code>int</code> للتمييز بين <code>0</code> الحقيقي وعدم الوجود.</li>
@@ -307,14 +343,14 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <li><strong>استخدم <code>DefaultIfEmpty(0)</code></strong> قبل <code>Max()</code>/<code>Min()</code>/<code>Average()</code> على قوائم قد تكون فارغة.</li>
 </ol>
 <hr/>
-<h2 id="10-senior-insights">10. Senior Insights</h2>
+<h2 dir="ltr" id="10-senior-insights" style="text-align: left;">10. Senior Insights</h2>
 <ul>
 <li><strong>لماذا <code>Where(predicate).FirstOrDefault()</code> مطابقة في الأداء لـ <code>FirstOrDefault(predicate)</code>؟</strong>
   في <bdi dir="ltr">LINQ to Objects</bdi> و <bdi dir="ltr">EF Core</bdi>، كتابة <code>list.FirstOrDefault(x =&gt; x.Id == 5)</code> أقصر وأنظف وتوفر إنشاء كائن <code>WhereIterator</code> إضافي في الذاكرة (تخصيص أقل على الـ <bdi dir="ltr">Heap)</bdi>!</li>
 <li><strong>ملاحظة حول <code>SingleOrDefault</code> في الاختبارات (<bdi dir="ltr">Defensive Programming):</bdi></strong> يفضّل بعض الـ <bdi dir="ltr">Seniors</bdi> استخدام <code>SingleOrDefault()</code> عند البحث بالـ <code>Id</code> أو <code>Slug</code> حتى يكتشفوا فوراً في مرحلة التطوير لو نسي أحد إضافة <code>UNIQUE INDEX</code> في <bdi dir="ltr">SQL Server</bdi> فتكررت البيانات!</li>
 </ul>
 <hr/>
-<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h2 dir="ltr" id="11-interview-questions" style="text-align: left;">11. Interview Questions</h2>
 <h3 id="q1-junior-first-firstordefault-default-int-bool-string"><bdi dir="ltr">Q1 (Junior):</bdi> إيه الفرق بين <code>First()</code> و <code>FirstOrDefault()</code>، وما قيمة <code>default</code> لـ <code>int</code> و <code>bool</code> و <code>string</code>؟</h3>
 <p><strong>Model Answer:</strong>
 <strong><code>First()</code></strong> يرجع أول عنصر مطابق، وإذا لم يجد شيئاً يرمي <strong><code>InvalidOperationException</code></strong>. أما <strong><code>FirstOrDefault()</code></strong> فيرجع القيمة الافتراضية دون رمي <bdi dir="ltr">Exception:</bdi> وهي <strong><code>0</code></strong> لـ <code>int</code>، و <strong><code>false</code></strong> لـ <code>bool</code>، و <strong><code>null</code></strong> لـ <code>string</code> وجميع الكلاسات (ويمكن تمرير قيمة افتراضية مخصصة في .<bdi dir="ltr">NET 6+).
@@ -334,8 +370,8 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 - <strong>Follow-up:</strong> لماذا نفضل <code>OrderByDescending(x =&gt; x.Id).FirstOrDefault()</code> على <code>LastOrDefault()</code> في <bdi dir="ltr">EF Core</bdi>؟ (الإجابة: لأن <code>LastOrDefault</code> تفشل بدون <code>OrderBy</code> صريح، بينما <code>OrderByDescending().FirstOrDefault()</code> تترجم مباشرة إلى <code>SELECT TOP (1) ORDER BY DESC</code> بكفاءة عالية).
 - <strong>Red Flag Answer:</strong> "<code>DefaultIfEmpty</code> تنفيذها <bdi dir="ltr">Immediate</bdi> وبترجع عنصر واحد بس."</p>
 <hr/>
-<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
-<table>
+<h2 dir="ltr" id="12-cheat-sheet" style="text-align: left;">12. Cheat Sheet</h2>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>المشغّل</th>
@@ -376,7 +412,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <td>التسلسل كما هو</td>
 </tr>
 </tbody>
-</table>
+</table></div>
   </main>
   <script>
 const btn = document.getElementById('themeToggle');

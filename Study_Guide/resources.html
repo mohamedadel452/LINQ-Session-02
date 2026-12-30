@@ -69,18 +69,21 @@ pre {
   direction: ltr; text-align: left;
   background: var(--code-bg); color: var(--code-text);
   border: 1px solid var(--code-border); border-radius: 10px;
-  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  padding: 16px 18px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  white-space: pre;
   font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
-  margin: 14px 0; page-break-inside: avoid;
+  margin: 14px 0; page-break-inside: avoid; max-width: 100%;
 }
 pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
 blockquote {
   margin: 16px 0; padding: 14px 18px; border-radius: 10px;
   background: var(--note-bg); border-right: 4px solid var(--note-border);
+  overflow-wrap: break-word;
 }
 blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
 blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 18px 0; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; margin: 0; font-size: 14.5px; page-break-inside: avoid; }
 th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
 th { background: var(--surface-alt); font-weight: 800; }
 details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
@@ -99,10 +102,43 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 .codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
 .codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
 .codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media (max-width: 768px) {
+  body { font-size: 15.5px; line-height: 1.85; overflow-x: hidden; }
+  .topbar {
+    padding: 8px 12px; flex-wrap: nowrap; gap: 8px;
+  }
+  .topbar-nav {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 2px; min-width: 0; flex: 1;
+  }
+  .topbar-nav::-webkit-scrollbar { display: none; }
+  .topbar-nav a { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .theme-btn { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .container {
+    margin: 0; padding: 16px 14px; border-radius: 0;
+    border-left: none; border-right: none; max-width: 100%;
+  }
+  h1 { font-size: 21px; padding-bottom: 10px; }
+  h2 { font-size: 18px; margin-top: 24px; padding-right: 10px; }
+  h3 { font-size: 16px; margin-top: 18px; }
+  ul, ol { padding-right: 18px; }
+  .toc-box { padding: 12px 14px; }
+  .toc-box ul { columns: 1; }
+  .card-grid { grid-template-columns: 1fr; gap: 12px; }
+  pre { font-size: 12.2px; padding: 12px; border-radius: 8px; }
+  code { overflow-wrap: anywhere; }
+  table { font-size: 13px; min-width: 640px; }
+  td code, th code { white-space: nowrap; overflow-wrap: normal; }
+  th, td { padding: 8px 10px; }
+  blockquote { padding: 11px 13px; }
+  details { padding: 10px 12px; }
+}
 @media print {
   .topbar { display: none !important; }
   body { background: #fff; font-size: 14.5px; line-height: 1.85; }
   .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  .table-wrap { overflow: visible; }
+  pre { white-space: pre-wrap; word-break: break-word; }
   pre, blockquote, table { page-break-inside: avoid; }
 }
 </style>
@@ -114,31 +150,31 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
   </header>
   <main class="container">
     <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-element-aggregation-quantifier-operations-units-0103"><bdi dir="ltr">1. Element, Aggregation &amp; Quantifier Operations (Units 01–03)</bdi></a></li><li><a href="#2-partitioning-set-grouping-joining-units-0406"><bdi dir="ltr">2. Partitioning, Set, Grouping &amp; Joining (Units 04–06)</bdi></a></li><li><a href="#3-conversion-combining-units-0708"><bdi dir="ltr">3. Conversion &amp; Combining (Units 07–08)</bdi></a></li><li><a href="#4-next-steps-capstone-project"><bdi dir="ltr">4. Next Steps &amp; Capstone Project</bdi></a></li></ul></nav>
-    <h1 id="linq-session-02-verified-official-resources-microsoft-learn">LINQ — Session 02: Verified Official Resources (Microsoft Learn)</h1>
+    <h1 dir="ltr" id="linq-session-02-verified-official-resources-microsoft-learn" style="text-align: left;">LINQ — Session 02: Verified Official Resources (Microsoft Learn)</h1>
 <blockquote>
 <p><strong>جميع الروابط رسمية (<bdi dir="ltr">Tier 1</bdi> — <bdi dir="ltr">Microsoft Learn)</bdi> وتم التحقق منها (<bdi dir="ltr">HTTP 200 OK)</bdi></strong> بتاريخ <code>2026-12-30</code> في <code>sources.json</code>.</p>
 </blockquote>
 <hr/>
-<h2 id="1-element-aggregation-quantifier-operations-units-0103">1. Element, Aggregation &amp; Quantifier Operations (Units 01–03)</h2>
+<h2 dir="ltr" id="1-element-aggregation-quantifier-operations-units-0103" style="text-align: left;">1. Element, Aggregation &amp; Quantifier Operations (Units 01–03)</h2>
 <ol>
 <li><strong><a href="https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.first">Enumerable.First Method (System.Linq)</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Mid</strong>: المرجع الرسمي لمشغلات العناصر (<code>First</code>, <code>FirstOrDefault</code>, <code>Single</code>, <code>ElementAt</code>, <code>DefaultIfEmpty</code>).</li>
 <li><strong><a href="https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.aggregate">Enumerable.Aggregate Method (System.Linq)</a></strong> — Microsoft Learn (2025) | <strong>Mid -&gt; Senior</strong>: المرجع الرسمي لـ <code>Aggregate</code> و <code>Sum</code> و <code>Average</code> و <code>MinBy</code>/<code>MaxBy</code>.</li>
 <li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/quantifier-operations">Quantifier Operations (C#)</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Mid</strong>: شرح رسمي لـ <code>Any</code> و <code>All</code> و <code>Contains</code> وسلوك القوائم الفارغة.</li>
 </ol>
-<h2 id="2-partitioning-set-grouping-joining-units-0406">2. Partitioning, Set, Grouping &amp; Joining (Units 04–06)</h2>
+<h2 dir="ltr" id="2-partitioning-set-grouping-joining-units-0406" style="text-align: left;">2. Partitioning, Set, Grouping &amp; Joining (Units 04–06)</h2>
 <ol>
 <li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/partitioning-data">Partitioning Data (C#)</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Mid</strong>: شرح <code>Take</code>, <code>Skip</code>, <code>TakeWhile</code>, <code>SkipWhile</code>, و <code>Chunk</code>.</li>
 <li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/set-operations">Set Operations (C#)</a></strong> — Microsoft Learn (2025) | <strong>Mid</strong>: شرح <code>Distinct</code>, <code>Union</code>, <code>Intersect</code>, <code>Except</code> وعائلة <code>+By</code> في .<bdi dir="ltr">NET 6+.</bdi></li>
 <li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/grouping-data">Grouping Data (C#)</a></strong> — Microsoft Learn (2025) | <strong>Mid</strong>: شرح <code>GroupBy</code> و <code>ToLookup</code> والمفاتيح المركّبة.</li>
 <li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/join-operations">Join Operations (C#)</a></strong> — Microsoft Learn (2025) | <strong>Mid -&gt; Senior</strong>: شرح <code>Join</code> (<bdi dir="ltr">Inner Join)</bdi> و <code>GroupJoin</code> + <code>DefaultIfEmpty</code> (Left Outer Join).</li>
 </ol>
-<h2 id="3-conversion-combining-units-0708">3. Conversion &amp; Combining (Units 07–08)</h2>
+<h2 dir="ltr" id="3-conversion-combining-units-0708" style="text-align: left;">3. Conversion &amp; Combining (Units 07–08)</h2>
 <ol>
 <li><strong><a href="https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/converting-data-types">Converting Data Types (C#)</a></strong> — Microsoft Learn (2025) | <strong>Junior -&gt; Mid</strong>: شرح <code>ToList</code>, <code>ToArray</code>, <code>ToDictionary</code>, <code>ToHashSet</code>, <code>Cast</code>, <code>OfType</code>, و <code>AsEnumerable</code>.</li>
 <li><strong><a href="https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.zip">Enumerable.Zip Method (System.Linq)</a></strong> — Microsoft Learn (2025) | <strong>Mid</strong>: المرجع الرسمي لـ <code>Zip</code> (بما فيها 3-<bdi dir="ltr">way Zip)</bdi> و <code>Concat</code> و <code>Append</code>/<code>Prepend</code> و <code>SequenceEqual</code>.</li>
 </ol>
 <hr/>
-<h2 id="4-next-steps-capstone-project">4. Next Steps &amp; Capstone Project</h2>
+<h2 dir="ltr" id="4-next-steps-capstone-project" style="text-align: left;">4. Next Steps &amp; Capstone Project</h2>
 <ul>
 <li><strong>الخطوة التالية:</strong> <strong>Entity Framework Core (EF Core)</strong> — تطبيق كل ما أتقنته في <bdi dir="ltr">SQL Server (Sessions 07</bdi>–16) و <bdi dir="ltr">LINQ (Sessions 01</bdi>–02) لبناء طبقة البيانات الحقيقية في <bdi dir="ltr">ASP.NET Core</bdi>!</li>
 <li><strong>Mini Project:</strong> ابنِ <strong>E-Commerce Analytics Engine (.NET 10 Console App)</strong> يأخذ قائمة طلبات وعملاء ومنتجات وينتج: (1) أعلى عميل إنفاقاً بـ <code>MaxBy</code>، (2) تقرير المبيعات لكل قسم بـ <code>GroupBy</code> + <code>Where</code> (<code>HAVING</code>)، (3) مزامنة <bdi dir="ltr">Delta</bdi> المنتجات بـ <code>ExceptBy</code>/<code>IntersectBy</code>، (4) تقسيم الطلبات لدفعات بـ <code>Chunk(50)</code>، و (5) تقرير <bdi dir="ltr">Left Join</bdi> يظهر حتى العملاء الذين لم يشتروا بعد!</li>

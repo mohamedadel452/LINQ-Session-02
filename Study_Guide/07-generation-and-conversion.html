@@ -69,18 +69,21 @@ pre {
   direction: ltr; text-align: left;
   background: var(--code-bg); color: var(--code-text);
   border: 1px solid var(--code-border); border-radius: 10px;
-  padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  padding: 16px 18px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  white-space: pre;
   font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.2px; line-height: 1.65;
-  margin: 14px 0; page-break-inside: avoid;
+  margin: 14px 0; page-break-inside: avoid; max-width: 100%;
 }
 pre code { background: transparent; padding: 0; font-size: inherit; color: inherit; }
 blockquote {
   margin: 16px 0; padding: 14px 18px; border-radius: 10px;
   background: var(--note-bg); border-right: 4px solid var(--note-border);
+  overflow-wrap: break-word;
 }
 blockquote.callout-warn { background: var(--warn-bg); border-right-color: var(--warn-border); }
 blockquote.callout-tip  { background: var(--tip-bg);  border-right-color: var(--tip-border); }
-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; page-break-inside: avoid; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 18px 0; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; margin: 0; font-size: 14.5px; page-break-inside: avoid; }
 th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
 th { background: var(--surface-alt); font-weight: 800; }
 details { margin: 12px 0; padding: 12px 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; }
@@ -99,10 +102,43 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 .codehilite .c, .codehilite .c1, .codehilite .cm { color: #64748b; font-style: italic; }
 .codehilite .m, .codehilite .mi, .codehilite .mf { color: #b45309; }
 .codehilite .nf, .codehilite .nc { color: #1d4ed8; font-weight: 600; }
+@media (max-width: 768px) {
+  body { font-size: 15.5px; line-height: 1.85; overflow-x: hidden; }
+  .topbar {
+    padding: 8px 12px; flex-wrap: nowrap; gap: 8px;
+  }
+  .topbar-nav {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 2px; min-width: 0; flex: 1;
+  }
+  .topbar-nav::-webkit-scrollbar { display: none; }
+  .topbar-nav a { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .theme-btn { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 5px 9px; }
+  .container {
+    margin: 0; padding: 16px 14px; border-radius: 0;
+    border-left: none; border-right: none; max-width: 100%;
+  }
+  h1 { font-size: 21px; padding-bottom: 10px; }
+  h2 { font-size: 18px; margin-top: 24px; padding-right: 10px; }
+  h3 { font-size: 16px; margin-top: 18px; }
+  ul, ol { padding-right: 18px; }
+  .toc-box { padding: 12px 14px; }
+  .toc-box ul { columns: 1; }
+  .card-grid { grid-template-columns: 1fr; gap: 12px; }
+  pre { font-size: 12.2px; padding: 12px; border-radius: 8px; }
+  code { overflow-wrap: anywhere; }
+  table { font-size: 13px; min-width: 640px; }
+  td code, th code { white-space: nowrap; overflow-wrap: normal; }
+  th, td { padding: 8px 10px; }
+  blockquote { padding: 11px 13px; }
+  details { padding: 10px 12px; }
+}
 @media print {
   .topbar { display: none !important; }
   body { background: #fff; font-size: 14.5px; line-height: 1.85; }
   .container { max-width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; }
+  .table-wrap { overflow: visible; }
+  pre { white-space: pre-wrap; word-break: break-word; }
   pre, blockquote, table { page-break-inside: avoid; }
 }
 </style>
@@ -114,13 +150,13 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
   </header>
   <main class="container">
     <nav class="toc-box"><strong>فهرس المحتويات (Table of Contents)</strong><ul><li><a href="#1-slide-recap"><bdi dir="ltr">1. Slide Recap</bdi></a></li><li><a href="#2-from-zero"><bdi dir="ltr">2. From Zero</bdi></a></li><li><a href="#3-deep-dive"><bdi dir="ltr">3. Deep Dive</bdi></a></li><li><a href="#4-beyond-the-slides"><bdi dir="ltr">4. Beyond the Slides</bdi></a></li><li><a href="#5-comparisons"><bdi dir="ltr">5. Comparisons</bdi></a></li><li><a href="#6-definitions"><bdi dir="ltr">6. Definitions</bdi></a></li><li><a href="#7-real-world-usage"><bdi dir="ltr">7. Real-World Usage</bdi></a></li><li><a href="#8-common-mistakes"><bdi dir="ltr">8. Common Mistakes</bdi></a></li><li><a href="#9-best-practices"><bdi dir="ltr">9. Best Practices</bdi></a></li><li><a href="#10-senior-insights"><bdi dir="ltr">10. Senior Insights</bdi></a></li><li><a href="#11-interview-questions"><bdi dir="ltr">11. Interview Questions</bdi></a></li><li><a href="#12-cheat-sheet"><bdi dir="ltr">12. Cheat Sheet</bdi></a></li></ul></nav>
-    <h1 id="unit-07-generation-range-repeat-empty-conversion-operators-tolist-todictionary-tohashset-cast-asenumerable">Unit 07: Generation (<code>Range</code>, <code>Repeat</code>, <code>Empty</code>) &amp; Conversion Operators (<code>ToList</code>, <code>ToDictionary</code>, <code>ToHashSet</code>, <code>Cast</code>, <code>AsEnumerable</code>)</h1>
+    <h1 dir="ltr" id="unit-07-generation-range-repeat-empty-conversion-operators-tolist-todictionary-tohashset-cast-asenumerable" style="text-align: left;">Unit 07: Generation (<code>Range</code>, <code>Repeat</code>, <code>Empty</code>) &amp; Conversion Operators (<code>ToList</code>, <code>ToDictionary</code>, <code>ToHashSet</code>, <code>Cast</code>, <code>AsEnumerable</code>)</h1>
 <blockquote>
 <p><strong>Slides Covered:</strong> Session 02 — Section 08 / Agenda 07 (Generation Operators, Conversion Operators, <code>Cast&lt;T&gt;()</code> vs <code>OfType&lt;T&gt;()</code> &amp; <code>AsEnumerable()</code>, &amp; Quick Checks Q1–Q3)<br/>
 <strong>Target Stack:</strong> C# 12/13/14 · .NET 8/9/10 (<code>System.Linq</code>) · EF Core</p>
 </blockquote>
 <hr/>
-<h2 id="1-slide-recap">1. Slide Recap</h2>
+<h2 dir="ltr" id="1-slide-recap" style="text-align: left;">1. Slide Recap</h2>
 <p>تغطي <strong>Section 08 (Agenda 07) — Generation &amp; Conversion</strong> فئتين متكاملتين: إنشاء تسلسلات من الصفر (<strong>Generation</strong> — جميعها <strong>Deferred</strong> ودوال ساكنة على <code>Enumerable</code>)، وتحويل التسلسلات إلى مجموعات فعلية (<strong>Conversion</strong> — أغلبها <strong>Immediate</strong>):</p>
 <ul>
 <li><strong><bdi dir="ltr">Generation Operators (Static Methods</bdi> على <code>Enumerable</code> — Deferred Execution):</strong></li>
@@ -145,15 +181,15 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 2. <strong>الفرق بين <code>ToDictionary()</code> و <code>ToHashSet()</code> عند تكرار القيم:</strong> <code>ToDictionary</code> <strong>ترمي <code>ArgumentException</code></strong> عند تكرار المفتاح، بينما <code>ToHashSet</code> <strong>تتجاهل المكرر بهدوء</strong>!</p>
 </blockquote>
 <hr/>
-<h2 id="2-from-zero">2. From Zero</h2>
+<h2 dir="ltr" id="2-from-zero" style="text-align: left;">2. From Zero</h2>
 <ul>
 <li><strong>Generation (<code>Range</code>, <code>Repeat</code>, <code>Empty</code>):</strong> زي <strong>ماكينة طباعة تذاكر</strong> بتطبعلك أرقام من <code>1</code> لـ <code>100</code> من الهواء (<code>Range</code>)، أو تطبعلك 5 نجوم (<code>Repeat</code>)، أو تديك ظرف فاضي سليم بدل ما ترمي عليك <code>null</code> (<code>Empty</code>)!</li>
 <li><strong>Conversion (<code>ToList</code>, <code>ToDictionary</code>, <code>ToHashSet</code>):</strong> بتحوّل الوصفة المؤجلة إلى <strong>أداة جاهزة في يدك</strong>: <code>List</code> لو هتضيف وتمسح، <code>Dictionary</code> لو عايز تفتح بالـ <code>Id</code> في لحظة (بس ممنوع مفتاحين بنفس الرقم!)، و <code>HashSet</code> لو عايز قائمة بدون تكرار تسأل فيها <code>Contains</code> بسرعة البرق!</li>
 <li><strong><code>AsEnumerable()</code>:</strong> زي <strong>علامة خروج من الطريق السريع (<bdi dir="ltr">SQL Server)</bdi></strong> إلى <strong>الطريق الداخلي (<bdi dir="ltr">C# Memory)</bdi></strong> — خلّص كل الفلاتر التقيلة على الطريق السريع (<code>Where</code> في <bdi dir="ltr">SQL)</bdi> قبل ما تاخد المخرج (<code>AsEnumerable()</code>)!</li>
 </ul>
 <hr/>
-<h2 id="3-deep-dive">3. Deep Dive</h2>
-<h3 id="31-complete-runnable-c-examples-verified-on-net-100">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
+<h2 dir="ltr" id="3-deep-dive" style="text-align: left;">3. Deep Dive</h2>
+<h3 dir="ltr" id="31-complete-runnable-c-examples-verified-on-net-100" style="text-align: left;">3.1 Complete Runnable C# Examples (Verified on .NET 10.0)</h3>
 <div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">record</span><span class="w"> </span><span class="nf">Product</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">,</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">Price</span><span class="p">);</span>
 
 <span class="c1">// 1) Generation Operators (Deferred!)</span>
@@ -181,7 +217,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$"Range={string.Join("</span><span class="p">,</span><span class="s">", range)}, P3={nameById[3]}, Tags={uniqueTags.Count}, SafeDict={safeDict.Count}"</span><span class="p">);</span>
 </code></pre></div>
 <hr/>
-<h2 id="4-beyond-the-slides">4. Beyond the Slides</h2>
+<h2 dir="ltr" id="4-beyond-the-slides" style="text-align: left;">4. Beyond the Slides</h2>
 <ol>
 <li><strong>مقارنة الأداء في <code>ToList()</code> و <code>ToArray()</code> (.NET 8/9/10):</strong>
    عندما يعرف <bdi dir="ltr">LINQ</bdi> حجم المصدر مسبقاً (مثل <code>Enumerable.Range(1, 1000)</code> أو <code>List&lt;T&gt;.Select(x =&gt; x * 2)</code>)، يخصّص <code>.ToList()</code> و <code>.ToArray()</code> المصفوفة الداخلية <strong>بالحجم النهائي مرة واحدة (<code>Exact Capacity</code>)</strong> دون إعادة تحجيم متكررة (<code>Zero Re-allocations</code>)!</li>
@@ -191,9 +227,9 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <li><strong><code>ToList()</code></strong> يحمّل كل الصفوف في الذاكرة فوراً ويغلق الـ <code>SqlDataReader</code> مباشرة (أفضل لو ستغلق الـ <code>DbContext</code> أو ستمر على النتائج أكثر من مرة!).</li>
 </ol>
 <hr/>
-<h2 id="5-comparisons">5. Comparisons</h2>
-<h3 id="51-tolist-vs-toarray-vs-todictionary-vs-tohashset">5.1 <code>ToList()</code> vs <code>ToArray()</code> vs <code>ToDictionary()</code> vs <code>ToHashSet()</code></h3>
-<table>
+<h2 dir="ltr" id="5-comparisons" style="text-align: left;">5. Comparisons</h2>
+<h3 dir="ltr" id="51-tolist-vs-toarray-vs-todictionary-vs-tohashset" style="text-align: left;">5.1 <code>ToList()</code> vs <code>ToArray()</code> vs <code>ToDictionary()</code> vs <code>ToHashSet()</code></h3>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>المشغّل</th>
@@ -233,10 +269,10 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <td>قيم فريدة وفحص وجود سريع داخل <code>Where</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Decision Rule:</strong> اختر <code>ToList</code> كافتراضي عام؛ <code>ToDictionary</code> للبحث السريع بـ <bdi dir="ltr">Unique Key (</bdi>أو <code>ToLookup</code> لو المفتاح قد يتكرر!)؛ <code>ToHashSet</code> للـ <code>Contains</code> السريع؛ و <code>Enumerable.Empty&lt;T&gt;()</code> بدلاً من إرجاع <code>null</code>!</p>
 <hr/>
-<h2 id="6-definitions">6. Definitions</h2>
+<h2 dir="ltr" id="6-definitions" style="text-align: left;">6. Definitions</h2>
 <ul>
 <li><strong>Generation Operator:</strong> دالة ساكنة على <code>Enumerable</code> (<code>Range</code>, <code>Repeat</code>, <code>Empty</code>) تنشئ تسلسلاً مؤجلاً جديداً من الصفر.</li>
 <li><strong>Conversion Operator:</strong> مشغّل يحوّل التسلسل إلى بنية بيانات مادية (<code>ToList</code>, <code>ToArray</code>, <code>ToDictionary</code>, <code>ToHashSet</code>) أو يغيّر نوعه (<code>Cast</code>, <code>OfType</code>, <code>AsEnumerable</code>).</li>
@@ -244,7 +280,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <li><strong>Zero-Allocation Singleton:</strong> كائن فارغ مشترك (مثل <code>Enumerable.Empty&lt;T&gt;()</code>) يُعاد بدون تخصيص ذاكرة جديدة على الـ <bdi dir="ltr">Heap.</bdi></li>
 </ul>
 <hr/>
-<h2 id="7-real-world-usage">7. Real-World Usage</h2>
+<h2 dir="ltr" id="7-real-world-usage" style="text-align: left;">7. Real-World Usage</h2>
 <p>في <bdi dir="ltr">Service</bdi> بـ <bdi dir="ltr">ASP.NET Core</bdi> يُرجع قائمة صلاحيات المستخدم الحالي دون إجبار الـ <bdi dir="ltr">Controller</bdi> على كتابة فحص <code>null</code>:</p>
 <div class="codehilite"><pre dir="ltr"><span></span><code><span class="k">public</span><span class="w"> </span><span class="n">IEnumerable</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetUserPermissions</span><span class="p">(</span><span class="n">User</span><span class="o">?</span><span class="w"> </span><span class="n">user</span><span class="p">)</span>
 <span class="p">{</span>
@@ -256,7 +292,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 </code></pre></div>
 <p>وعند ربطها مع <code>ToHashSet(StringComparer.OrdinalIgnoreCase)</code> يحصل الـ <bdi dir="ltr">Authorization Handler</bdi> على فحص صلاحيات <code>O(1)</code>!</p>
 <hr/>
-<h2 id="8-common-mistakes">8. Common Mistakes</h2>
+<h2 dir="ltr" id="8-common-mistakes" style="text-align: left;">8. Common Mistakes</h2>
 <h3 id="mistake-1-todictionary"><bdi dir="ltr">Mistake 1:</bdi> تمرير قائمة بها مفاتيح مكررة إلى <code>ToDictionary()</code> دون حماية</h3>
 <p><strong><bdi dir="ltr">BAD (</bdi>ينفجر في الإنتاج بـ <code>ArgumentException</code> عند أول مفتاح مكرر!):</strong></p>
 <div class="codehilite"><pre dir="ltr"><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">map</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">importedRows</span><span class="p">.</span><span class="n">ToDictionary</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">Email</span><span class="p">);</span><span class="w"> </span><span class="c1">// Crashes if 2 rows share the same Email!</span>
@@ -269,7 +305,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <p><strong>BAD:</strong> <code>db.Products.AsEnumerable().Where(p =&gt; p.Price &gt; 100)</code> -&gt; يسحب الجدول كله من <bdi dir="ltr">SQL Server</bdi> للذاكرة!<br/>
 <strong>GOOD:</strong> ضع كل فلاتر <bdi dir="ltr">SQL</bdi> <strong>قبل</strong> <code>AsEnumerable()</code> ثم ضع دالة C# المخصصة فقط بعدها!</p>
 <hr/>
-<h2 id="9-best-practices">9. Best Practices</h2>
+<h2 dir="ltr" id="9-best-practices" style="text-align: left;">9. Best Practices</h2>
 <ol>
 <li><strong>أرجع دائماً <code>Enumerable.Empty&lt;T&gt;()</code> (أو <code>[]</code> في C# 12+)</strong> بدلاً من <code>null</code> في الدوال التي تعيد تسلسلات.</li>
 <li><strong>تذكر أن معامل <code>Enumerable.Range(start, count)</code> الثاني هو العدد <code>count</code></strong> وليس رقم النهاية.</li>
@@ -277,14 +313,14 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <li><strong>مرّر <code>StringComparer.OrdinalIgnoreCase</code></strong> إلى <code>ToDictionary</code> و <code>ToHashSet</code> عند استخدام النصوص كمفاتيح.</li>
 </ol>
 <hr/>
-<h2 id="10-senior-insights">10. Senior Insights</h2>
+<h2 dir="ltr" id="10-senior-insights" style="text-align: left;">10. Senior Insights</h2>
 <ul>
 <li><strong>متى يكون <code>Enumerable.Empty&lt;T&gt;()</code> أفضل حتى من <code>new List&lt;T&gt;()</code>؟</strong>
 <code>new List&lt;T&gt;()</code> يخصص كائناً جديداً على الـ <bdi dir="ltr">Heap</bdi> مع كل استدعاء، بينما <code>Enumerable.Empty&lt;T&gt;()</code> (وكذلك <code>Array.Empty&lt;T&gt;()</code> و <code>[]</code> لـ <code>IEnumerable&lt;T&gt;</code> في C# 12+) يعيد <strong>نفس النسخة الساكنة المخزّنة مسبقاً (<bdi dir="ltr">Zero Allocation</bdi>!)</strong>.</li>
 <li><strong>تذكر <code>FrozenDictionary&lt;K, V&gt;</code> و <code>FrozenSet&lt;T&gt;</code> (.NET 8+):</strong> إذا كنت تبني <bdi dir="ltr">Dictionary/HashSet</bdi> مرة واحدة عند بدء التطبيق (<bdi dir="ltr">Startup)</bdi> وتقرأ منها ملايين المرات دون تعديل، فاستبدال <code>ToDictionary()</code> بـ <strong><code>ToFrozenDictionary()</code></strong> (<code>System.Collections.Frozen</code>) يعطي قراءة أسرع بـ 2x–3x!</li>
 </ul>
 <hr/>
-<h2 id="11-interview-questions">11. Interview Questions</h2>
+<h2 dir="ltr" id="11-interview-questions" style="text-align: left;">11. Interview Questions</h2>
 <h3 id="q1-junior-enumerablerange3-4-enumerableemptyt-null"><bdi dir="ltr">Q1 (Junior):</bdi> ما ناتج <code>Enumerable.Range(3, 4)</code>، ولماذا نفضّل إرجاع <code>Enumerable.Empty&lt;T&gt;()</code> بدلاً من <code>null</code>؟</h3>
 <p><strong>Model Answer:</strong>
 <strong><code>Enumerable.Range(3, 4)</code></strong> ينتج <strong><code>3, 4, 5, 6</code></strong> لأن المعامل الأول هو البداية (<code>3</code>) والثاني هو <strong>عدد العناصر (<code>4</code>)</strong> وليس رقم النهاية! ونفضّل إرجاع <strong><code>Enumerable.Empty&lt;T&gt;()</code></strong> بدلاً من <code>null</code> حتى لا يقع المستدعي في <code>NullReferenceException</code> عند عمل <code>foreach</code> أو <bdi dir="ltr">LINQ</bdi>، كما أنها لا تستهلك أي <bdi dir="ltr">Heap Allocation (Singleton).
@@ -301,8 +337,8 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 - <strong>Follow-up:</strong> ما الفرق في الذاكرة والأداء بين <code>ToDictionary()</code> و <code>ToFrozenDictionary()</code> (.<bdi dir="ltr">NET 8+)</bdi>؟ (الإجابة: <code>ToFrozenDictionary</code> أبطأ قليلاً في البناء لكنه غير قابل للتعديل وأسرع بكثير في القراءة المتكررة لبيانات الـ <bdi dir="ltr">Config/Lookup</bdi> الثابتة).
 - <strong>Red Flag Answer:</strong> "<code>Repeat</code> بتنادي <code>new List&lt;int&gt;()</code> ثلاث مرات."</p>
 <hr/>
-<h2 id="12-cheat-sheet">12. Cheat Sheet</h2>
-<table>
+<h2 dir="ltr" id="12-cheat-sheet" style="text-align: left;">12. Cheat Sheet</h2>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>المشغّل</th>
@@ -337,7 +373,7 @@ summary { cursor: pointer; font-weight: 700; color: var(--primary); }
 <td>ينقل ما بعده من <bdi dir="ltr">SQL (</bdi><code>IQueryable</code>) إلى الذاكرة (<code>IEnumerable</code>)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
   </main>
   <script>
 const btn = document.getElementById('themeToggle');
